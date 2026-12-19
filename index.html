@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>極上1000種 食べ物ガチャ（満腹グルメガチャ）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --bg-cream: #FAF5EC;
+      --bg-warm: #F2E8D9;
+      --text-dark: #2B1D14;
+      --vermilion: #C64B2C;
+      --matcha: #3A6648;
+      --gold: #D4AF37;
+    }
+    html, body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      background-image: radial-gradient(#E5D7C3 1px, transparent 1px);
+      background-size: 18px 18px;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mincho { font-family: 'Shippori Mincho', serif; }
+
+    /* シマーローディング */
+    .shimmer {
+      background: linear-gradient(90deg, #EFE5D8 25%, #FCF9F4 50%, #EFE5D8 75%);
+      background-size: 200% 100%;
+      animation: shimmerAnim 1.4s infinite linear;
+    }
+    @keyframes shimmerAnim {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes cardPopIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-pop { animation: cardPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes glossSweep {
+      0% { transform: translateX(-150%) skewX(-25deg); }
+      100% { transform: translateX(250%) skewX(-25deg); }
+    }
+    @keyframes holoFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* 5段階レアリティ演出（0:N, 1:R, 2:SR, 3:SSR, 4:UR） */
+    .rarity-0 { border: 2px solid #D8CBB8; background: #FFFFFF; }
+    .rarity-1 { border: 2px solid #2563EB; background: #FFFFFF; box-shadow: 0 3px 10px rgba(37,99,235,0.14); }
+    .rarity-2 {
+      position: relative; border: 2.5px solid #7E22CE;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F5F0FF 100%);
+      box-shadow: 0 4px 14px rgba(126,34,206,0.22);
+    }
+    .rarity-3 {
+      position: relative; border: 2.5px solid #D97706;
+      background: linear-gradient(180deg, #FFFDF5 0%, #FEF3C7 100%);
+      box-shadow: 0 0 16px rgba(234,179,8,0.45), 0 4px 14px rgba(180,83,9,0.2);
+    }
+    .rarity-3::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.65) 50%, transparent 70%);
+      transform: translateX(-150%) skewX(-25deg);
+      animation: glossSweep 3.2s infinite ease-in-out; pointer-events: none;
+    }
+    .rarity-4 {
+      position: relative; border: 3px solid transparent;
+      background-image:
+        linear-gradient(160deg, #191311 0%, #2C1E16 55%, #140F0D 100%),
+        linear-gradient(135deg, #FF4D4D, #FACC15, #4ADE80, #38BDF8, #C084FC, #F472B6, #FACC15);
+      background-origin: border-box; background-clip: padding-box, border-box;
+      background-size: 100% 100%, 300% 300%;
+      animation: cardPopIn 0.28s ease forwards, holoFlow 4s ease infinite;
+      box-shadow: 0 0 22px rgba(250,204,21,0.58), 0 0 12px rgba(236,72,153,0.4);
+      color: #FEF3C7;
+    }
+    .rarity-4::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 25%, rgba(253,224,71,0.28) 48%, rgba(255,255,255,0.45) 52%, transparent 75%);
+      transform: translateX(-150%) skewX(-25deg);
+      animation: glossSweep 2.4s infinite ease-in-out; pointer-events: none;
+    }
+
+    /* ガチャボタン */
+    .btn-vermilion {
+      background: linear-gradient(135deg, #D95B38 0%, #B03A1B 100%);
+      box-shadow: 0 3px 0 #7E2710; transition: transform 0.08s ease;
+    }
+    .btn-vermilion:active { transform: translateY(2px); box-shadow: 0 1px 0 #7E2710; }
+
+    .btn-matcha {
+      background: linear-gradient(135deg, #568C67 0%, #3A6648 100%);
+      box-shadow: 0 3px 0 #264530; transition: transform 0.08s ease;
+    }
+    .btn-matcha:active { transform: translateY(2px); box-shadow: 0 1px 0 #264530; }
+
+    .btn-premium {
+      background: linear-gradient(135deg, #2A1C15 0%, #581C87 55%, #B45309 100%);
+      box-shadow: 0 3px 0 #1A100B; transition: transform 0.08s ease;
+    }
+    .btn-premium:active { transform: translateY(2px); box-shadow: 0 1px 0 #1A100B; }
+
+    /* 定食6連 100vh完結グリッド */
+    .teishoku-viewport-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      height: calc(100vh - 180px);
+      min-height: 430px;
+      max-height: 760px;
+    }
+    @media (min-width: 768px) {
+      .teishoku-viewport-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+        height: calc(100vh - 172px);
+        min-height: 400px;
+        max-height: 680px;
+      }
+    }
+
+    /* モーダル非表示時は絶対にクリックを妨害しない */
+    .modal-hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== スリム1行ヘッダー（約46px） ==================== -->
+  <header class="sticky top-0 z-40 bg-[#FAF5EC]/95 backdrop-blur-md border-b border-[#E5D7C3] shadow-sm">
+    <div class="max-w-7xl mx-auto px-2 sm:px-4 h-[46px] flex items-center justify-between gap-1.5 overflow-x-auto">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#C64B2C] to-[#8F2F16] text-white flex items-center justify-center text-sm shadow">🍱</span>
+        <span class="font-mincho font-extrabold text-sm sm:text-base text-[#2B1D14] whitespace-nowrap">極上1000種ガチャ</span>
+        <button type="button" data-action="switch-tab" data-tab="titles" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F2E8D9] text-[#8C4520] border border-[#DEC9AD] hover:bg-[#E8DAC5] cursor-pointer whitespace-nowrap">
+          <i class="fa-solid fa-crown text-[#D4AF37] text-[10px]"></i>
+          <span id="equipped-title-text">見習い食いしん坊</span>
+        </button>
+        <span class="text-[11px] font-bold text-[#3A6648] bg-[#E6F2EA] px-2 py-0.5 rounded-full whitespace-nowrap">
+          <span id="header-dex-count">0</span> / 1000
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-full border border-[#E5D7C3] shadow-sm text-xs font-extrabold">
+          <i class="fa-solid fa-coins text-[#D4AF37]"></i>
+          <span id="header-coins">3,000</span><span class="text-[10px] text-[#8A7564]">C</span>
+        </div>
+        <button type="button" data-action="makanai" class="px-2.5 py-1 rounded-full bg-[#3A6648] hover:bg-[#2E5239] text-white text-[11px] font-bold shadow cursor-pointer whitespace-nowrap" title="無料で+1,000C補給">
+          🍚 まかない補給
+        </button>
+        <button id="btn-bgm-toggle" type="button" data-action="toggle-bgm" class="px-2 py-1 rounded-full bg-[#C64B2C] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap">
+          <i class="fa-solid fa-music"></i> <span id="bgm-label">ON</span>
+        </button>
+        <select id="bgm-track-select" class="hidden md:block bg-white border border-[#D8CBB8] rounded-full px-2 py-0.5 text-[11px] font-bold text-[#2B1D14] cursor-pointer">
+          <option value="shokudo">🏮 昼の和モダン食堂</option>
+          <option value="cafe">☕ おしゃれカフェ</option>
+          <option value="matsuri">🥁 お祭り満腹屋台</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- スリム1行ナビゲーションタブ（38px） -->
+    <nav class="max-w-7xl mx-auto px-2 sm:px-4 h-[38px] flex items-center gap-1 border-t border-[#ECE1D1] bg-[#F7F0E4]/90 overflow-x-auto">
+      <button type="button" data-action="switch-tab" data-tab="gacha" class="tab-btn px-3 h-full text-xs font-bold border-b-2 border-[#C64B2C] text-[#C64B2C] whitespace-nowrap cursor-pointer">
+        🎰 ガチャ
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="dex" class="tab-btn px-3 h-full text-xs font-bold border-b-2 border-transparent text-[#7A6758] hover:text-[#2B1D14] whitespace-nowrap cursor-pointer">
+        📖 図鑑
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="favorites" class="tab-btn px-3 h-full text-xs font-bold border-b-2 border-transparent text-[#7A6758] hover:text-[#2B1D14] whitespace-nowrap cursor-pointer">
+        ★ お気に入り <span id="nav-fav-count" class="ml-0.5 text-[10px] px-1.5 rounded-full bg-amber-100 text-amber-800">0</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="titles" class="tab-btn px-3 h-full text-xs font-bold border-b-2 border-transparent text-[#7A6758] hover:text-[#2B1D14] whitespace-nowrap cursor-pointer">
+        🏆 称号
+      </button>
+    </nav>
+  </header>
+
+  <!-- ==================== メインコンテンツ ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-4 py-2">
+
+    <!-- タブ1: ガチャ画面（100vh完結レイアウト） -->
+    <section id="view-gacha" class="space-y-2">
+      <!-- スリム操作バー1行 -->
+      <div class="bg-white rounded-2xl px-2.5 py-1.5 border border-[#E5D7C3] shadow-sm flex flex-wrap items-center justify-between gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-action="pull-teishoku" class="btn-vermilion px-3 py-1.5 rounded-xl text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+            <span>🍽️ 定食6連</span>
+            <span class="bg-black/20 px-1.5 py-0.5 rounded-full text-[10px]">500C</span>
+          </button>
+          <button type="button" data-action="pull-single" class="btn-matcha px-3 py-1.5 rounded-xl text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+            <span>🍚 単発</span>
+            <span class="bg-black/20 px-1.5 py-0.5 rounded-full text-[10px]">100C</span>
+          </button>
+          <button type="button" data-action="pull-premium" class="btn-premium px-3 py-1.5 rounded-xl text-amber-200 border border-amber-400/40 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+            <span>👑 プレミアム単発</span>
+            <span class="bg-black/35 px-1.5 py-0.5 rounded-full text-[10px] text-amber-300">SR以上確定・300C</span>
+          </button>
+        </div>
+        <button type="button" data-action="shoot-missing" class="px-2.5 py-1.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold text-xs cursor-pointer whitespace-nowrap">
+          📸 未撮影を撮影
+        </button>
+      </div>
+
+      <!-- 初期ウェルカム -->
+      <div id="gacha-empty-state" class="bg-white/90 rounded-2xl p-6 border border-[#E5D7C3] text-center space-y-2">
+        <div class="text-4xl">🍱✨</div>
+        <h2 class="font-mincho text-lg sm:text-xl font-extrabold text-[#2B1D14]">上のボタンからガチャを引いて料理を配膳しよう！</h2>
+        <p class="text-xs text-[#6E5B4C]">
+          完全重複なしの全1,000種類！定食6連は「主食→主菜→副菜→汁物→デザート→飲み物」の順でスクロールなしに6枚すべてを一望できます。
+        </p>
+      </div>
+
+      <!-- ガチャ結果エリア -->
+      <div id="gacha-result-area" class="hidden space-y-1.5">
+        <!-- 定食評価ミニバナー -->
+        <div id="teishoku-eval-banner" class="hidden bg-white rounded-xl px-3 py-1 border border-[#E5D7C3] shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span id="eval-rank-badge" class="w-6 h-6 rounded-md flex items-center justify-center font-mincho font-black text-sm text-white bg-gradient-to-br from-[#E6B84C] to-[#B07A12]">S</span>
+            <span id="eval-combo-title" class="font-mincho font-extrabold text-xs sm:text-sm text-[#2B1D14]">極上懐石定食</span>
+            <span id="eval-combo-desc" class="hidden md:inline text-[11px] text-[#6E5B4C]">6カテゴリが揃ったバランスの良い定食！</span>
+          </div>
+          <span id="eval-bonus-coins" class="font-bold px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] text-[11px]">+0C ボーナス</span>
+        </div>
+
+        <!-- 結果表示コンテナ（定食6連3×2 / 単発横長1枚） -->
+        <div id="gacha-cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- タブ2: 1,000種図鑑（デフォルト: レアリティ高い順 UR→N） -->
+    <section id="view-dex" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3 border border-[#E5D7C3] shadow-sm space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="font-mincho text-base sm:text-lg font-extrabold text-[#2B1D14]">📖 1,000種 グルメ図鑑</h2>
+            <span class="text-xs font-black text-[#C64B2C]" id="dex-total-owned">0 / 1,000種</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FCECE6] text-[#C64B2C]" id="dex-total-pct">0.0%</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <input id="dex-search" type="text" placeholder="料理名で検索..." class="px-2.5 py-1 bg-[#FAF5EC] border border-[#E5D7C3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#C64B2C] w-36 sm:w-44">
+            <select id="dex-filter-cat" class="font-bold bg-[#FAF5EC] border border-[#E5D7C3] rounded-lg px-2 py-1 cursor-pointer">
+              <option value="ALL">全カテゴリ(1000)</option>
+              <option value="0">主食(170)</option>
+              <option value="1">主菜(180)</option>
+              <option value="2">副菜(160)</option>
+              <option value="3">汁物(150)</option>
+              <option value="4">デザート(170)</option>
+              <option value="5">飲み物(170)</option>
+            </select>
+            <select id="dex-filter-rarity" class="font-bold bg-[#FAF5EC] border border-[#E5D7C3] rounded-lg px-2 py-1 cursor-pointer">
+              <option value="ALL">全レア(UR順)</option>
+              <option value="4">UR</option>
+              <option value="3">SSR</option>
+              <option value="2">SR</option>
+              <option value="1">R</option>
+              <option value="0">N</option>
+            </select>
+            <select id="dex-filter-owned" class="font-bold bg-[#FAF5EC] border border-[#E5D7C3] rounded-lg px-2 py-1 cursor-pointer">
+              <option value="ALL">すべて</option>
+              <option value="OWNED">所持済み</option>
+              <option value="UNOWNED">未所持</option>
+            </select>
+          </div>
+        </div>
+        <div id="dex-category-bars" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
+      </div>
+
+      <div id="dex-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+
+      <div class="flex items-center justify-center gap-3 py-1">
+        <button id="dex-prev-btn" type="button" data-action="dex-prev" class="px-3.5 py-1.5 rounded-xl bg-white border border-[#E5D7C3] text-xs font-bold hover:bg-[#F2E8D9] disabled:opacity-40 cursor-pointer">
+          <i class="fa-solid fa-chevron-left mr-1"></i>前へ
+        </button>
+        <span id="dex-page-info" class="text-xs font-bold text-[#5C493C]">1 / 42 ページ</span>
+        <button id="dex-next-btn" type="button" data-action="dex-next" class="px-3.5 py-1.5 rounded-xl bg-white border border-[#E5D7C3] text-xs font-bold hover:bg-[#F2E8D9] disabled:opacity-40 cursor-pointer">
+          次へ<i class="fa-solid fa-chevron-right ml-1"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- タブ3: お気に入り（デフォルト: レアリティ高い順 UR→N） -->
+    <section id="view-favorites" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3 border border-[#E5D7C3] shadow-sm flex items-center justify-between">
+        <h2 class="font-mincho text-base sm:text-lg font-extrabold text-[#2B1D14]">★ お気に入りメニュー（レアリティ高い順）</h2>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800">
+          登録数: <span id="fav-total-count">0</span> 品
+        </span>
+      </div>
+      <div id="favorites-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- タブ4: 称号 -->
+    <section id="view-titles" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3 border border-[#E5D7C3] shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-mincho text-base sm:text-lg font-extrabold text-[#2B1D14]">🏆 称号・実績（全32種）</h2>
+          <p class="text-[11px] text-[#6E5B4C]">解除した称号をヘッダーに装備できます</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="font-bold bg-[#FAF5EC] px-2.5 py-1 rounded-lg border border-[#E5D7C3]">解除 <span id="titles-unlocked-count" class="text-[#C64B2C]">1</span>/32</span>
+          <span class="font-bold bg-[#FAF5EC] px-2.5 py-1 rounded-lg border border-[#E5D7C3]">総ガチャ <span id="stats-total-pulls" class="text-[#3A6648]">0</span>回</span>
+          <button type="button" data-action="open-reset" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold cursor-pointer">
+            <i class="fa-solid fa-trash-can mr-1"></i>初期化
+          </button>
+        </div>
+      </div>
+      <div id="titles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+    </section>
+  </main>
+
+  <!-- ==================== 料理詳細モーダル ==================== -->
+  <div id="food-modal" data-action="close-modal-bg" class="modal-hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-3 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border-2 border-[#E5D7C3] my-auto">
+      <div id="modal-image-wrap" class="relative w-full aspect-[4/3] bg-[#F2E8D9] flex items-center justify-center overflow-hidden"></div>
+      <div class="p-4 space-y-2.5 max-h-[58vh] overflow-y-auto">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="modal-rarity" class="px-2 py-0.5 rounded-md text-xs font-black">UR</span>
+            <span id="modal-category" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#F2E8D9] text-[#5C493C]">主食</span>
+            <span id="modal-count" class="text-[11px] font-bold text-[#7A6758]">獲得 0回</span>
+          </div>
+          <button id="modal-fav-btn" type="button" data-action="toggle-modal-fav" class="px-3 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1 cursor-pointer">
+            <span id="modal-fav-icon">☆</span><span id="modal-fav-text">お気に入り</span>
+          </button>
+        </div>
+
+        <h3 id="modal-name" class="font-mincho text-xl font-extrabold text-[#2B1D14] leading-snug">料理名</h3>
+
+        <div class="space-y-1.5 text-xs">
+          <div class="bg-[#FAF5EC] rounded-xl p-2.5 border border-[#E5D7C3]">
+            <div class="font-bold text-[#8C4520]"><i class="fa-solid fa-carrot mr-1"></i>主な食材</div>
+            <p id="modal-ingredients" class="text-[#3E2D23] mt-0.5">料理解説を取得中...</p>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <div class="bg-[#FAF5EC] rounded-xl p-2.5 border border-[#E5D7C3]">
+              <div class="font-bold text-[#3A6648]"><i class="fa-solid fa-wind mr-1"></i>香り</div>
+              <p id="modal-aroma" class="text-[#3E2D23] mt-0.5">料理解説を取得中...</p>
+            </div>
+            <div class="bg-[#FAF5EC] rounded-xl p-2.5 border border-[#E5D7C3]">
+              <div class="font-bold text-[#B45309]"><i class="fa-solid fa-utensils mr-1"></i>食感</div>
+              <p id="modal-texture" class="text-[#3E2D23] mt-0.5">料理解説を取得中...</p>
+            </div>
+          </div>
+          <div class="bg-[#FFF9F2] rounded-xl p-2.5 border border-[#E8D2BC]">
+            <div class="flex items-center justify-between">
+              <div class="font-bold text-[#C64B2C]"><i class="fa-solid fa-book-open mr-1"></i>料理説明</div>
+              <button type="button" data-action="regen-modal-info" class="text-[11px] font-bold text-[#8C4520] hover:underline cursor-pointer">🔄 解説を再取得</button>
+            </div>
+            <p id="modal-desc" class="text-[#3E2D23] mt-0.5 leading-relaxed">料理解説を取得中...</p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between gap-2 border-t border-[#ECE1D1]">
+          <button type="button" data-action="regen-modal-photo" class="flex-1 py-2 rounded-xl bg-[#3A6648] hover:bg-[#2E5239] text-white text-xs font-bold cursor-pointer">
+            <i class="fa-solid fa-camera mr-1"></i><span id="modal-regen-label">📸 単体写真を撮影する</span>
+          </button>
+          <button type="button" data-action="close-modal" class="px-5 py-2 rounded-xl bg-[#F2E8D9] hover:bg-[#E5D7C3] text-[#2B1D14] text-xs font-bold cursor-pointer">
+            閉じる
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== リセット確認モーダル ==================== -->
+  <div id="reset-modal" data-action="close-reset-bg" class="modal-hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-[#E5D7C3] text-center space-y-3">
+      <h3 class="font-mincho text-lg font-extrabold text-[#2B1D14]">データを初期化しますか？</h3>
+      <p class="text-xs text-[#6E5B4C]">図鑑・お気に入り・称号・コイン・キャッシュがすべてリセットされます。</p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" data-action="close-reset" class="flex-1 py-2 rounded-xl bg-[#F2E8D9] text-[#2B1D14] text-xs font-bold cursor-pointer">キャンセル</button>
+        <button type="button" data-action="confirm-reset" class="flex-1 py-2 rounded-xl bg-red-600 text-white text-xs font-bold cursor-pointer">初期化する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast-container" class="fixed bottom-3 right-3 z-50 flex flex-col gap-1.5 max-w-xs w-full pointer-events-none"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  // =========================================================================
+  // 1. 安全なストレージ＆キャッシュ（独立try/catch＋メモリフォールバック）
+  // =========================================================================
+  const SAVE_KEY = "gourmet_gacha_1000_v2";
+  const memStore = {};
+  const SafeStorage = {
+    get(k) { try { const v = window.localStorage.getItem(k); if (v !== null) return v; } catch (e) {} return memStore[k] || null; },
+    set(k, v) { memStore[k] = v; try { window.localStorage.setItem(k, v); } catch (e) {} },
+    remove(k) { delete memStore[k]; try { window.localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  const MediaCache = {
+    mem: new Map(), dbP: null,
+    initDB() {
+      if (this.dbP) return this.dbP;
+      this.dbP = new Promise(resolve => {
+        try {
+          if (!window.indexedDB) { resolve(null); return; }
+          const req = window.indexedDB.open("GourmetGacha1000CacheV2", 1);
+          req.onupgradeneeded = e => { try { const db = e.target.result; if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv"); } catch (err) {} };
+          req.onsuccess = e => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+      return this.dbP;
+    },
+    async get(k) {
+      if (this.mem.has(k)) return this.mem.get(k);
+      try {
+        const db = await this.initDB(); if (!db) return null;
+        return await new Promise(res => {
+          try {
+            const r = db.transaction("kv", "readonly").objectStore("kv").get(k);
+            r.onsuccess = () => { if (r.result !== undefined) this.mem.set(k, r.result); res(r.result !== undefined ? r.result : null); };
+            r.onerror = () => res(null);
+          } catch (e) { res(null); }
+        });
+      } catch (e) { return null; }
+    },
+    async set(k, v) {
+      this.mem.set(k, v);
+      try {
+        const db = await this.initDB(); if (!db) return;
+        await new Promise(res => {
+          try { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = res; tx.onerror = res; } catch (e) { res(); }
+        });
+      } catch (e) {}
+    },
+    async clear() {
+      this.mem.clear();
+      try {
+        const db = await this.initDB(); if (!db) return;
+        await new Promise(res => {
+          try { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").clear(); tx.oncomplete = res; tx.onerror = res; } catch (e) { res(); }
+        });
+      } catch (e) {}
+    }
+  };
+
+  // =========================================================================
+  // 2. Web Audio API BGM 3種 & 効果音
+  // =========================================================================
+  const SoundEngine = {
+    ctx: null, bgmOn: true, seOn: true, vol: 0.30, track: "shokudo", playing: false, tid: null, step: 0,
+    init() {
+      try {
+        if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; this.ctx = new AC(); }
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        return true;
+      } catch (e) { return false; }
+    },
+    unlock() { try { if (this.init() && this.bgmOn && !this.playing) this.startBGM(); } catch (e) {} },
+    tone(f, d, t, v, dl) {
+      try {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + (dl || 0);
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = t || "sine"; o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.001, (v || 0.2) * this.vol), now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + d + 0.02);
+      } catch (e) {}
+    },
+    noise(d, v, fq, dl) {
+      try {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + (dl || 0);
+        const sz = Math.max(1, Math.floor(this.ctx.sampleRate * d));
+        const b = this.ctx.createBuffer(1, sz, this.ctx.sampleRate), ch = b.getChannelData(0);
+        for (let i = 0; i < sz; i++) ch[i] = Math.random() * 2 - 1;
+        const n = this.ctx.createBufferSource(); n.buffer = b;
+        const fl = this.ctx.createBiquadFilter(); fl.type = "bandpass"; fl.frequency.setValueAtTime(fq || 2200, now);
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(Math.max(0.001, (v || 0.2) * this.vol), now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+        n.connect(fl); fl.connect(g); g.connect(this.ctx.destination); n.start(now); n.stop(now + d);
+      } catch (e) {}
+    },
+    startBGM() {
+      try {
+        if (!this.bgmOn || !this.init()) return;
+        this.stopBGM(); this.playing = true; this.step = 0;
+        const tick = () => {
+          if (!this.playing || !this.bgmOn) return;
+          const s = this.step++;
+          if (this.track === "shokudo") {
+            const m = [523,587,659,784,880,784,659,587,523,659,784,0,880,784,659,523];
+            const b = [131,0,196,0,147,0,196,0,131,0,165,0,175,0,196,0];
+            if (m[s%16]) this.tone(m[s%16], 0.25, "triangle", 0.15, 0);
+            if (b[s%16]) this.tone(b[s%16], 0.35, "sine", 0.17, 0);
+            this.tid = setTimeout(tick, 320);
+          } else if (this.track === "cafe") {
+            const ch = [[262,330,392,494],[220,262,330,392],[294,349,440,523],[196,247,294,349]];
+            if (s % 4 === 0) ch[Math.floor(s/4)%4].forEach((f,i)=>this.tone(f,0.75,"sine",0.09,i*0.03));
+            if (s % 2 === 1) this.noise(0.04, 0.06, 4500, 0);
+            this.tid = setTimeout(tick, 360);
+          } else {
+            const fl = [587,659,784,880,784,659,784,0,880,1046,880,784,659,587,659,0];
+            if (fl[s%16]) this.tone(fl[s%16], 0.16, "triangle", 0.16, 0);
+            if (s % 2 === 0) this.tone(95, 0.14, "sine", 0.32, 0); else this.noise(0.04, 0.12, 2600, 0);
+            this.tid = setTimeout(tick, 210);
+          }
+        };
+        tick();
+      } catch (e) {}
+    },
+    stopBGM() { this.playing = false; if (this.tid) { clearTimeout(this.tid); this.tid = null; } },
+    seClick() { if (this.seOn && this.init()) this.tone(680, 0.05, "sine", 0.2, 0); },
+    seFav(a) { if (this.seOn && this.init()) { if (a) { this.tone(880,0.08,"sine",0.22,0); this.tone(1318,0.15,"sine",0.22,0.06); } else this.tone(523,0.08,"sine",0.16,0); } },
+    seRoll() { if (this.seOn && this.init()) for (let i=0;i<5;i++) this.tone(330+i*80,0.06,"triangle",0.18,i*0.045); },
+    seRarity(r) {
+      if (!this.seOn || !this.init()) return;
+      if (r === 4) [523,659,784,988,1046,1318,1568,2093].forEach((n,i)=>{ this.tone(n,0.45,"triangle",0.28,0.18+i*0.055); this.tone(n/2,0.45,"sine",0.16,0.18+i*0.055); });
+      else if (r === 3) [523,659,784,1046,1318].forEach((n,i)=>this.tone(n,0.35,"triangle",0.24,0.18+i*0.06));
+      else if (r === 2) [523,659,784,988].forEach((n,i)=>this.tone(n,0.24,"sine",0.2,0.18+i*0.05));
+      else if (r === 1) { this.tone(587,0.14,"sine",0.18,0.18); this.tone(880,0.2,"sine",0.18,0.25); }
+      else { this.tone(523,0.12,"sine",0.16,0.18); this.tone(659,0.16,"sine",0.16,0.25); }
+    },
+    seShutter() { if (this.seOn && this.init()) { this.noise(0.04,0.35,3200,0); this.tone(1200,0.025,"square",0.1,0.02); this.noise(0.06,0.24,2200,0.05); } },
+    seTitle() { if (this.seOn && this.init()) [523,659,784,1046].forEach((n,i)=>this.tone(n,0.3,"triangle",0.24,i*0.07)); },
+    seCoin() { if (this.seOn && this.init()) { this.tone(988,0.09,"sine",0.2,0); this.tone(1318,0.16,"sine",0.2,0.07); } }
+  };
+
+  // =========================================================================
+  // 3. 完全重複なし・全1,000種類の料理データ（カンマ区切り超コンパクト収録）
+  //    主食170 / 主菜180 / 副菜160 / 汁物150 / デザート170 / 飲み物170 = 1,000種
+  // =========================================================================
+  const CATEGORIES = ["主食", "主菜", "副菜", "汁物", "デザート", "飲み物"];
+  const CAT_ICONS = ["🍚", "🍖", "🥗", "🥣", "🍰", "🍵"];
+  const RAR_NAMES = ["N", "R", "SR", "SSR", "UR"];
+  const RAR_LABELS = ["定番", "人気", "本格", "極上", "至宝"];
+
+  const CATALOG_RAW = [
+    // 0: 主食 (170種 = N:60, R:45, SR:35, SSR:20, UR:10)
+    [
+      "白ごはん,塩むすび,鮭おにぎり,梅干しおにぎり,ツナマヨおにぎり,昆布おにぎり,明太子おにぎり,焼きおにぎり,卵かけご飯,納豆ご飯,鮭茶漬け,梅茶漬け,鶏雑炊,中華粥,五目炊き込みご飯,赤飯,豆ご飯,牛丼,玉子丼,中華丼,そぼろ丼,チャーハン,オムライス,チキンライス,エビピラフ,ビーフカレー,かけうどん,きつねうどん,たぬきうどん,月見うどん,焼きうどん,ざるそば,そうめん,にゅうめん,冷や麦,醤油ラーメン,冷やし中華,ソース焼きそば,塩焼きそば,ナポリタン,ミートソーススパゲッティ,ペペロンチーノ,バタートースト,ピザトースト,たまごサンド,ホットドッグ,焼きそばパン,カレーパン,バゲット,てりやきバーガー,たこ焼き,いなり寿司,かっぱ巻き,納豆巻き,麦飯,玄米ご飯,わかめご飯,ひじきご飯,とろろご飯,しらすおにぎり",
+      "たけのこご飯,栗ご飯,深川めし,鶏めし,親子丼,カツ丼,豚丼,天丼,かき揚げ丼,他人丼,天津飯,麻婆丼,回鍋肉丼,焼鳥丼,鉄火丼,ネギトロ丼,しらす丼,ロコモコ丼,タコライス,ガパオライス,カオマンガイ,ルーローハン,石焼ビビンバ,クッパ,五目炒飯,高菜炒飯,ガーリックライス,ドライカレー,カツカレー,バターチキンカレー,グリーンカレー,キーマカレー,ハヤシライス,シーフードドリア,焼きカレー,チーズリゾット,カレーうどん,肉うどん,釜玉うどん,ぶっかけうどん,天ぷらそば,とろろそば,茶そば,沖縄そば,味噌ラーメン",
+      "鯛茶漬け,蟹雑炊,鯛めし,サーモンいくら丼,海鮮丼,うな丼,ローストビーフ丼,ステーキ丼,デミグラスオムライス,スープカレー,パエリア,イカスミリゾット,ポルチーニリゾット,鍋焼きうどん,味噌煮込みうどん,稲庭うどん,鴨南蛮そば,にしんそば,ソーキそば,塩ラーメン,豚骨ラーメン,家系ラーメン,担々麺,つけ麺,油そば,台湾まぜそば,五目あんかけ焼きそば,長崎ちゃんぽん,長崎皿うどん,盛岡冷麺,盛岡じゃじゃ麺,ほうとう,きしめん,カルボナーラ,ボンゴレビアンコ",
+      "松茸ご飯,ひつまぶし,大トロ握り,生うに軍艦,のどぐろ炙り握り,煮穴子一本握り,のどぐろ土鍋ご飯,蟹とイクラの土鍋ご飯,うにクリームパスタ,A5黒毛和牛サーロイン重,天然うなぎうな重,うにいくら溢れ丼,ボロネーゼ,ペスカトーレ,ラザニア,ニョッキのゴルゴンゾーラ,クワトロフォルマッジ,ビリヤニ,鯖棒寿司,ちらし寿司",
+      "A5松阪牛シャトーブリアン重,大間産本鮪カマトロ炙り握り,アルバ産白トリュフの黄金リゾット,活伊勢海老と黒鮑のサフランリゾット,北海道バフン雲丹とキャビアの宝石海鮮丼,特選フカヒレ姿煮あんかけ炒飯,天然うなぎ白焼きと蒲焼き二色金粉重,神戸牛サーロイン炙り肉寿司キャビア乗せ,オマールブルーとフォアグラのトリュフピラフ,幻の松茸と近江牛すき焼き土鍋ご飯"
+    ],
+    // 1: 主菜 (180種 = N:60, R:50, SR:35, SSR:23, UR:12)
+    [
+      "鶏の唐揚げ,豚の生姜焼き,焼き鮭,鯖の塩焼き,鯖の味噌煮,肉じゃが,アジフライ,コロッケ,チキンカツ,ハンバーグ,照り焼きチキン,豚キムチ炒め,八宝菜,肉野菜炒め,焼き餃子,焼売,春巻き,クリームシチュー,白身魚のフライ,赤魚の煮付け,あじの干物,いかの生姜焼き,チキンステーキ,鶏むね肉のピカタ,ミートボールのトマト煮,肉団子の甘酢あん,筑前煮,チキンヌードル炒め,ソーセージエッグ,ハムエッグ,ベーコンエッグ,目玉焼き,厚切りハムカツ,ちくわチーズ揚げ,さんまの蒲焼き,いわしの梅煮,さばの竜田揚げ,鮭のホイル焼き,たらのムニエル,鶏の照り煮,豚バラ大根,豚キャベツの味噌炒め,もやし豚炒め,ニラ玉炒め,木須肉,かに玉,麻婆春雨,豚肉のオイスター炒め,鶏のガーリックソテー,ポークチャップ,ミートローフ,鶏のクリーム煮,豆腐ハンバーグ,おからコロッケ,ささみチーズカツ,鶏の塩唐揚げ,豚こまの甘酢炒め,厚揚げの肉巻き,なすの肉味噌炒め,ピーマンのオイスター炒め",
+      "メンチカツ,とんかつ,ヒレカツ,煮込みハンバーグ,和風おろしハンバーグ,チーズインハンバーグ,エビフライ,チキン南蛮,油淋鶏,鶏の塩麹焼き,タンドリーチキン,焼き鳥盛り合わせ,つくねの月見焼き,手羽先の甘辛揚げ,鶏の黒酢あんかけ,ポークソテー,ポークジンジャー,酢豚,回鍋肉,青椒肉絲,麻婆豆腐,麻婆茄子,エビチリ,エビマヨ,レバニラ炒め,水餃子,サイコロステーキ,牛すじ煮込み,もつ煮込み,ロールキャベツ,グラタン,オムレツ,サーモンのムニエル,ぶりの照り焼き,ぶり大根,かれいの煮付け,さんまの塩焼き,ほっけの開き,しめ鯖,たこの唐揚げ,海老のアヒージョ,チキンのトマト煮込み,チリコンカン,サムギョプサル,プルコギ,ヤンニョムチキン,チーズタッカルビ,チャプチェ,ゴーヤチャンプルー,味噌カツ",
+      "カキフライ,ローストチキン,豚の角煮,小籠包,牛肉のステーキ,牛タン炭火焼き,焼肉盛り合わせ,ビーフシチュー,ビーフストロガノフ,カニクリームコロッケ,真鯛のポワレ,アクアパッツァ,銀だらの西京焼き,うなぎの蒲焼き,天ぷら盛り合わせ,穴子の天ぷら,お刺身盛り合わせ,カツオのたたき,鮪のづけ刺身,真鯛の昆布締め,炙りしめ鯖,帆立のバター醤油焼き,牡蠣のガーリックバター焼き,ローストビーフ,ローストポーク,スペアリブのマーマレード煮,ラムチョップの香草焼き,鶏のフリカッセ,ラフテー,ジンギスカン,ちゃんちゃん焼き,鶏の治部煮,水炊き,もつ鍋,きりたんぽ鍋",
+      "すき焼き,しゃぶしゃぶ,金目鯛の姿煮付け,うなぎの白焼き,鴨のロースト・オレンジソース,ブイヤベース,鴨のコンフィ,牛ほほ肉の赤ワイン煮,舌平目のムニエル・ボンファム,サーモンのパイ包み焼き,北京ダック,フカヒレの姿煮,大海老のチリソース,鹿児島黒豚の厚切りとんかつ,A5黒毛和牛サーロインステーキ,A5黒毛和牛ヒレステーキ,特選とらふぐの薄造り,本鮪大トロと中トロのお造り,伊勢海老のお造り,伊勢海老のテルミドール,活車海老の塩焼き,のどぐろ塩焼き,松葉ガニの茹で姿",
+      "A5神戸牛シャトーブリアンとフォアグラのロッシーニ,活け黒鮑の肝バターステーキ,活オマールブルーのロースト・キャビア添え,大間本鮪・活車海老・のどぐろ氷鉢お造り,A5松阪牛サーロイン黒トリュフすき焼き,天然とらふぐ薄造りと炭火焼き白子の饗宴,イベリコ豚ベジョータ黒トリュフ塩グリル,北京ダック丸焼き・金箔クレープ包み,活伊勢海老と黒鮑のブイヤベース,特選A5近江牛フィレと国産松茸の網焼き,天然クエのしゃぶしゃぶ極上仕立て,最高級タラバガニ極太脚の炭火炙り"
+    ],
+    // 2: 副菜 (160種 = N:60, R:45, SR:30, SSR:15, UR:10)
+    [
+      "冷奴,ほうれん草のおひたし,小松菜の煮浸し,きんぴらごぼう,ひじきの五目煮,切り干し大根の煮物,かぼちゃの煮物,高野豆腐の含め煮,里芋の煮っころがし,無限ピーマン,レンコンのきんぴら,ごぼうサラダ,ポテトサラダ,マカロニサラダ,コールスロー,チョレギサラダ,豆腐とわかめの和風サラダ,春雨サラダ,もやしナムル,ほうれん草のナムル,白菜キムチ,カクテキ,オイキムチ,きゅうりの浅漬け,梅きゅうり,枝豆,厚焼き玉子,温泉卵,味付け煮卵,厚揚げの生姜醤油焼き,がんもどきの含め煮,ちくわの磯辺揚げ,フライドポテト,オニオンリング,ハッシュドポテト,じゃがバター,コーンバター,ほうれん草のバターソテー,じゃこおろし,もずく酢,めかぶとろろ,たこときゅうりの酢の物,紅白なます,いんげんの胡麻和え,おからの炒り煮,こんにゃくのピリ辛炒め,山芋の短冊,ピクルス盛り合わせ,マッシュポテト,アンチョビキャベツ,焼きとうもろこし,オクラのおかか和え,トマトスライス,キャベツの塩昆布和え,もろきゅう,板わさ,しらすおろし,大根の千切りサラダ,ツナコーンサラダ,わかめの酢の物",
+      "ふろふき大根,なすの揚げ浸し,焼き茄子のおろしポン酢,ピーマンの肉詰め,シーザーサラダ,カプレーゼ,アボカドとサーモンのサラダ,棒々鶏,ピータン豆腐,くらげの中華酢の物,ぬか漬け盛り合わせ,たこわさび,いかの塩辛,茶碗蒸し,だし巻き玉子,揚げ出し豆腐,ごぼうの唐揚げ,アスパラベーコン巻き,きのこのホイル焼き,白和え,たけのこの土佐煮,ふきの煮物,菜の花の辛子和え,長芋のわさび漬け,いぶりがっことクリームチーズ,生春巻き,ヤムウンセン,ソムタム,ブルスケッタ,カポナータ,ラタトゥイユ,オリーブのマリネ,ニョッキのフリット,アランチーニ,エビとマッシュルームのガーリック炒め,ムール貝のマリネ,カマンベールチーズのフライ,モッツァレラチーズの醤油漬け,焼き万願寺とうがらし,焼きそら豆,焼き銀杏,里芋の唐揚げ,れんこん挟み揚げ,手羽元のさっぱり煮,大根のそぼろあんかけ",
+      "よだれ鶏,バーニャカウダ,キッシュ・ロレーヌ,パテ・ド・カンパーニュ,リエット,生ハムとメロン,生ハムと無花果のブッラータ,スモークサーモンのマリネ,真鯛のカルパッチョ,帆立のカルパッチョ,たこのガリシア風,チーズ盛り合わせ,クリームチーズの味噌漬け,合鴨スモーク,鶏レバーのパテ,あん肝ポン酢,白子ポン酢,なまこ酢,ほたるいかの沖漬け,うに豆腐,胡麻豆腐,汲み上げ湯葉のお刺身,生麩の田楽,賀茂なすの田楽,じゅんさいの酢の物,鯛の酒盗チーズ,合鴨と焼き葱の黒酢ソース,牡蠣のオイル漬け,車海老の艶煮,鱧の落とし梅肉添え",
+      "エスカルゴのブルゴーニュ風,かに味噌の甲羅焼き,鯛の白子焼き,焼き松茸,毛蟹の甲羅盛り,自家製からすみ大根,このわた,うにといくらの茶碗蒸し,ズワイガニの蟹味噌和え,フォアグラのテリーヌ,フォアグラと聖護院大根のトリュフソース,ブッラータと完熟フルーツトマト,ホワイトアスパラのグリル・オランデーズ,活鮑とじゅんさいの土佐酢仕立て,和牛ユッケ風ローストビーフ",
+      "キャビアと北海道牡丹海老の金箔カルパッチョ,キャビアと生雲丹の冷製コンソメジュレ,白トリュフ香る半熟うずら卵のフラン,A5松阪牛ローストビーフの雲丹キャビア巻き,生雲丹と汲み上げ湯葉の黄金ジュレ寄せ,天然毛蟹とからすみの黄金ミルフィーユ,活け黒鮑とキャビアの冷製シャンパンジュレ,本鮪大トロと完熟アボカドのキャビアタルタル,フランス産フォアグラと無花果の金箔ブリオッシュ,特選生雲丹と車海老の料亭八寸仕立て"
+    ],
+    // 3: 汁物 (150種 = N:55, R:40, SR:30, SSR:15, UR:10)
+    [
+      "豆腐とわかめの味噌汁,油揚げと大根の味噌汁,じゃがいもと玉ねぎの味噌汁,なめこと豆腐の味噌汁,あおさ海苔の味噌汁,もやしの味噌汁,キャベツと卵の味噌汁,かぼちゃの味噌汁,なすとみょうがの味噌汁,ほうれん草と油揚げの味噌汁,里芋とねぎの味噌汁,きのこたっぷり味噌汁,鶏団子スープ,かきたま汁,手まり麩と三つ葉のすまし汁,すいとん汁,中華卵スープ,わかめスープ,中華コーンスープ,春雨と肉団子の中華スープ,青梗菜と椎茸の鶏ガラスープ,トマトと卵の中華スープ,コーンスープ,かぼちゃのポタージュ,じゃがいものポタージュ,にんじんのポタージュ,さつまいものポタージュ,コンソメスープ,オニオンスープ,ミネストローネ,キャベツとベーコンのコンソメ,白菜とベーコンのクリームスープ,オクラと長芋の和風スープ,もずくと生姜のスープ,梅とおぼろ昆布のお吸い物,じゃがいもとポロねぎのスープ,ほうれん草のクリームスープ,豆苗と卵の中華スープ,きくらげと豚肉の酸味スープ,チキンヌードルスープ,カボチャと豆乳の生姜スープ,にら玉スープ,えのきと豆腐の味噌汁,白菜と油揚げの味噌汁,小松菜の味噌汁,しめじの味噌汁,長ねぎと焼き麩の味噌汁,とろろ昆布のすまし汁,たまねぎの味噌汁,さつまいもの味噌汁,もやしの中華スープ,キャベツの味噌汁,わかめとねぎのすまし汁,大根と人参のすまし汁,ベーコンと野菜のコンソメ",
+      "あさりの味噌汁,しじみの味噌汁,赤だし,すまし汁の雑煮,豚汁,けんちん汁,粕汁,さつま汁,だご汁,石狩汁,三平汁,あら汁,つみれ汁,のっぺい汁,ワンタンスープ,酸辣湯,スンドゥブチゲ,ユッケジャンスープ,プデチゲスープ,テンジャンチゲ,ヴィシソワーズ,ごぼうのポタージュ,カリフラワーのポタージュ,ブロッコリーのポタージュ,グリーンピースのポタージュ,クラムチャウダー,マンハッタンクラムチャウダー,トマトクリームスープ,ガスパチョ,レンズ豆のスープ,ひよこ豆とチキンのスープ,焼きねぎのすまし汁,揚げ茄子とみょうがの赤だし,しじみの赤だし,エビの頭のお味噌汁,あさりと春キャベツのスープ,大根と鶏手羽の白湯スープ,れんこんのすり流し汁,新玉ねぎの丸ごとコンソメ,ソゴギムグク",
+      "白味噌の雑煮,芋煮汁,せんべい汁,蛤のお吸い物,鯛の潮汁,沢煮椀,冬瓜と干し貝柱のスープ,コムタンスープ,ソルロンタン,参鶏湯,マッシュルームのポタージュ,オニオングラタンスープ,ボルシチ,グヤーシュ,トムヤムクン,バクテー,オックステールスープ,カニの鉄砲汁,鯛の赤だし,うなぎの肝吸い,海老真丈のお吸い物,焼き胡麻豆腐の椀物,湯葉の清汁,渡り蟹のトマトクリームスープ,ポルチーニのクリームスープ,フカヒレと蟹肉の中華スープ,干し貝柱と冬瓜の薬膳蒸しスープ,かぶと帆立のポタージュ,とうもろこしの冷製コンソメジュレ,栗のポタージュ",
+      "鱧とじゅんさいの吸い物,甘鯛のうろこ焼き椀,蟹真丈のお吸い物,松茸のお吸い物,松茸の土瓶蒸し,すっぽんの吸い物,オマール海老のビスク,雲丹の冷製ポタージュ,コンソメ・ドゥーブル,A5黒毛和牛テールスープ,燕の巣の澄ましスープ,ごぼうと黒トリュフのポタージュ,天然真鯛の極上潮汁,本ズワイガニの濃厚ビスク,活鮑の薬膳壺蒸しスープ",
+      "特選フカヒレ姿煮の黄金上湯スープ,黒トリュフのパイ包みダブルコンソメ,活伊勢海老と黒鮑の黄金ブイヤベース,丹波産特大松茸と天然鱧の極上土瓶蒸し,天然とらふぐと焼き白子の金彩お吸い物,北海道毛蟹と生雲丹のシャンパンビスク,最高級すっぽん丸鍋仕立ての澄まし汁,A5松阪牛テール72時間熟成コンソメ,オマールブルーとキャビアの冷製ヴィシソワーズ,皇帝仕立ての燕の巣と金華ハム黄金スープ"
+    ],
+    // 4: デザート (170種 = N:60, R:45, SR:35, SSR:20, UR:10)
+    [
+      "カスタードプリン,なめらかプリン,シュークリーム,エクレア,ベイクドチーズケーキ,レアチーズケーキ,スフレチーズケーキ,ロールケーキ,シフォンケーキ,フィナンシェ,マドレーヌ,パウンドケーキ,バウムクーヘン,カステラ,みたらし団子,あん団子,三色団子,草餅,大福餅,豆大福,どら焼き,たい焼き,今川焼き,わらび餅,葛餅,あんみつ,クリームあんみつ,ぜんざい,おしるこ,羊羹,水羊羹,最中,きんつば,かりんとう,せんべい,おかき,大学いも,スイートポテト,焼きいも,バニラアイスクリーム,抹茶アイスクリーム,チョコアイスクリーム,ソフトクリーム,コーヒーゼリー,みかんゼリー,ぶどうゼリー,杏仁豆腐,タピオカココナッツミルク,ごま団子,フルーツポンチ,ヨーグルトパフェ,ドーナツ,ホットケーキ,バナナクレープ,クッキー盛り合わせ,ブラウニー,マフィン,スコーン,チュロス,ラスク",
+      "ショートケーキ,バスクチーズケーキ,ガトーショコラ,モンブラン,いちごタルト,レモンタルト,アップルパイ,ティラミス,パンナコッタ,カタラーナ,カヌレ,パンケーキ,フレンチトースト,ベルギーワッフル,いちごチョコクレープ,抹茶プリン,ほうじ茶プリン,黒ごまプリン,いちご大福,フルーツ大福,抹茶パフェ,チョコレートパフェ,いちごパフェ,フルーツパフェ,マンゴープリン,エッグタルト,豆花,愛玉子,かき氷・宇治金時,かき氷・いちごミルク,ジェラート・ピスタチオ,ジェラート・フランボワーズ,生チョコレート,トリュフチョコ,オペラケーキ,ミルクレープ,フルーツサンド,生クリームどら焼き,抹茶ロールケーキ,キャラメルプリン,モンブランタルト,ブルーベリータルト,チェリーパイ,かぼちゃプリン,白玉ぜんざい",
+      "ザッハトルテ,フォンダンショコラ,ミルフィーユ,タルトタタン,クレームブリュレ,マカロン盛り合わせ,宇治抹茶と白玉の和パフェ,和栗の絞りたてモンブラン,焼きたてアップルパイ・バニラ添え,オペラ・ショコラ,サントノーレ,パリブレスト,モンブラン・グラッセ,フレジェ,ピスタチオのムースケーキ,紅茶のシフォン・生クリーム添え,抹茶ティラミス枡仕立て,練り切り和菓子,上生菓子盛り合わせ,栗きんとん,羽二重餅,阿闍梨餅風あん餅,本葛切り・黒蜜添え,焼きりんごのバニラ添え,桃のコンポート,洋梨のタルト,イチジクのタルト,シャインマスカットタルト,アフォガート,ティラミスパフェ,ショコラパフェ,チーズテリーヌ,抹茶テリーヌ,バクラヴァ,カンノーリ",
+      "静岡県産クラウンメロンパフェ,あまおう苺の極上ミルフィーユ,シャインマスカットと和三盆のショートケーキ,京都老舗の本わらび餅,丹波和栗の極細生モンブラン,宮崎完熟マンゴーの極上パフェ,最高級ピスタチオのジェラートパフェ,白桃丸ごとタルト,宇治抹茶特濃パフェ,黒トリュフ塩バスクチーズケーキ,ヴァローナショコラのテリーヌ,マロングラッセ盛り合わせ,あまおう苺の極上タルト,完熟メロンとシャンパンゼリー,和三盆の極上カステラ,京都老舗の栗蒸し羊羹,最高級抹茶の生チョコレート,フランス産栗のモンブラン,ホテルパティスリーのアフタヌーンティー皿,白苺のショートケーキ",
+      "最高級クラウンメロンと金箔の王冠パフェ,白トリュフとドンペリニヨンジュレのデセール,宮崎完熟マンゴー太陽のタマゴ金箔タルト,ヴァローナ単一産地ショコラの金箔オペラ,京都宇治最高級抹茶初昔と和三盆の懐石パフェ,岡山晴王シャインマスカットと白桃の宝石ヴェリーヌ,丹波最高級和栗1mm生モンブラン・トリュフ蜂蜜,博多あまおうDXとマダガスカルバニラの黄金ミルフィーユ,シチリア・ブロンテ産最高級ピスタチオの宝石箱パフェ,国産本わらび粉100%極上わらび餅・金箔黒蜜"
+    ],
+    // 5: 飲み物 (170種 = N:60, R:45, SR:35, SSR:20, UR:10)
+    [
+      "冷たい麦茶,淹れたて緑茶,ほうじ茶,玄米茶,番茶,烏龍茶,ジャスミン茶,プーアル茶,コーン茶,ルイボスティー,ブレンドコーヒー,アイスコーヒー,アメリカンコーヒー,カフェオレ,ストレートティー,アイスティー,レモンティー,ミルクティー,ココア,アイスココア,オレンジジュース,りんごジュース,グレープフルーツジュース,ぶどうジュース,パイナップルジュース,トマトジュース,野菜ジュース,カルピス,カルピスソーダ,コーラ,ジンジャーエール,メロンソーダ,レモンスカッシュ,サイダー,ラムネ,炭酸水,牛乳,いちごミルク,バナナミルク,コーヒー牛乳,甘酒,梅こぶ茶,昆布茶,ゆず茶,しょうが湯,スポーツドリンク,黒豆茶,そば茶,はとむぎ茶,ごぼう茶,杜仲茶,マテ茶,カモミールティー,ペパーミントティー,ローズヒップティー,ピーチネクター,マンゴージュース,アセロラドリンク,クリームココア,ホットミルク",
+      "メロン・クリームソーダ,自家製ジンジャーエール,カフェラテ,カプチーノ,カフェモカ,キャラメルマキアート,エスプレッソ,水出しアイスコーヒー,ロイヤルミルクティー,チャイティーラテ,アールグレイティー,アッサムティー,アップルティー,ピーチティー,マンゴーラッシー,イチゴラッシー,瀬戸内レモンスカッシュ,クラフトレモネード,ホットレモネード,ミックスジュース,バナナスムージー,グリーンスムージー,ベリーミックススムージー,マンゴースムージー,抹茶ミルク,ほうじ茶ラテ,きな粉黒蜜ラテ,タピオカミルクティー,タピオカ抹茶ミルク,タピオカいちごミルク,生搾りオレンジジュース,生搾りグレープフルーツジュース,梅ソーダ,ゆずソーダ,しそジュース,ざくろソーダ,クランベリージュース,ノンアルコールビール,シャーリーテンプル,シンデレラカクテル,生ビール,ハイボール,レモンサワー,ウーロンハイ,緑茶ハイ",
+      "宇治抹茶ラテ,本格マサラチャイ,台湾凍頂烏龍茶,黒糖タピオカミルクティー,京都宇治玉露の水出し,ハンドドリップ・エチオピア,ハンドドリップ・キリマンジャロ,ハンドドリップ・コロンビア,ハンドドリップ・マンデリン,ウィンナーコーヒー,アイリッシュコーヒー風ノンアル,ダージリン・セカンドフラッシュ,セイロン・ウバティー,ジャスミン銀毫茶,鉄観音茶,東方美人茶,白桃烏龍茶,完熟マンゴーネクター,青森完熟りんご生搾り,温州みかん100%生搾り,クラフトコーラ,自家製エルダーフラワーソーダ,モヒート風ミントソーダ,サングリア風フルーツティー,スパイスホットワイン風ぶどう茶,純米吟醸酒,純米大吟醸酒,本格芋焼酎ロック,本格麦焼酎水割り,完熟梅酒ソーダ,柚子酒ロック,赤ワイン・カベルネ,白ワイン・シャルドネ,スパークリングワイン,クラフトビールIPA",
+      "ブルーマウンテンNo.1ハンドドリップ,完熟白桃のノンアル・ロゼスパークリング,ダージリン・ファーストフラッシュ特選紅茶,京都宇治玉露の極上冷茶,ハワイコナ・エクストラファンシー珈琲,ジャマイカ・ブルーマウンテンサイフォン,台湾阿里山高山茶,中国最高級龍井茶,静岡県産クラウンメロン生搾りジュース,あまおう苺のプレミアムスムージー,和三盆と石臼挽き特濃抹茶,ヴァローナ・ショコラショー,シャンパン・ブリュット,ブルゴーニュ赤ワイン,シャブリ・プルミエクリュ,十四代クラス純米大吟醸,山崎クラスシングルモルト,白州クラス森香るハイボール,ヴィンテージ梅酒ロック,高級ぶどうジュース・アランミリア",
+      "京都宇治手摘み本玉露の氷出し,パナマ・エスメラルダ農園ゲイシャ珈琲,ドン・ペリニヨンP2,金箔舞うヴィンテージ黄金ノンアルスパークリング,最高級ダージリン・キャッスルトン農園一番摘み,台湾最高峰・梨山高冷烏龍茶の功夫茶,最高級クラウンメロン100%黄金ネクター,京都老舗の最高級濃茶点て・金彩黒楽茶碗,ブルボンバニラと単一産地カカオの極上ショコラショー,紀州完熟南高梅10年熟成琥珀ソーダ金粉添え"
+    ]
+  ];
+
+  // 1,000種DB構築（重複ゼロ保証）
+  const FOOD_DB = [];
+  const FOOD_BY_CAT = [[], [], [], [], [], []];
+  const FOOD_MAP = new Map();
+  (function buildDB() {
+    const seen = new Set();
+    let id = 1;
+    for (let c = 0; c < CATALOG_RAW.length; c++) {
+      for (let r = 0; r < CATALOG_RAW[c].length; r++) {
+        const names = CATALOG_RAW[c][r].split(",").map(s => s.trim()).filter(Boolean);
+        for (let i = 0; i < names.length; i++) {
+          const name = names[i];
+          if (seen.has(name)) continue;
+          seen.add(name);
+          const item = { id: id++, catIndex: c, category: CATEGORIES[c], rarity: r, name };
+          FOOD_DB.push(item);
+          FOOD_BY_CAT[c].push(item);
+          FOOD_MAP.set(item.id, item);
+        }
+      }
+    }
+  })();
+
+  // =========================================================================
+  // 4. 称号システム（全32種）
+  // =========================================================================
+  const countOwned = s => Object.keys(s.owned).length;
+  const countCatOwned = (s, ci) => Object.keys(s.owned).filter(id => { const f = FOOD_MAP.get(Number(id)); return f && f.catIndex === ci; }).length;
+  const countRarOwned = (s, r) => Object.keys(s.owned).filter(id => { const f = FOOD_MAP.get(Number(id)); return f && f.rarity === r; }).length;
+
+  const TITLES_DB = [
+    { id: "t0", name: "見習い食いしん坊", desc: "和モダン食堂へようこそ", reward: 0, check: () => true },
+    { id: "t1", name: "最初の一口", desc: "ガチャを初めて1回引く", reward: 150, check: s => s.totalPulls >= 1 },
+    { id: "t2", name: "食堂の常連さん", desc: "ガチャを累計15回引く", reward: 250, check: s => s.totalPulls >= 15 },
+    { id: "t3", name: "満腹の探究者", desc: "ガチャを累計50回引く", reward: 500, check: s => s.totalPulls >= 50 },
+    { id: "t4", name: "百皿を平らげし者", desc: "ガチャを累計100回引く", reward: 800, check: s => s.totalPulls >= 100 },
+    { id: "t5", name: "千皿の美食王", desc: "ガチャを累計500回引く", reward: 2000, check: s => s.totalPulls >= 500 },
+    { id: "t6", name: "食べ歩きの第一歩", desc: "料理を10種類集める", reward: 200, check: s => countOwned(s) >= 10 },
+    { id: "t7", name: "街のグルメ通", desc: "料理を50種類集める", reward: 450, check: s => countOwned(s) >= 50 },
+    { id: "t8", name: "百味マスター", desc: "料理を100種類集める", reward: 800, check: s => countOwned(s) >= 100 },
+    { id: "t9", name: "食の百科事典", desc: "料理を300種類集める", reward: 1800, check: s => countOwned(s) >= 300 },
+    { id: "t10", name: "五百膳の覇者", desc: "料理を500種類集める", reward: 3000, check: s => countOwned(s) >= 500 },
+    { id: "t11", name: "神の舌を持つ伝説", desc: "全1,000種類を完全コンプリート", reward: 10000, check: s => countOwned(s) >= FOOD_DB.length },
+    { id: "t12", name: "名店巡りの扉", desc: "SR料理を初めて獲得する", reward: 200, check: s => countRarOwned(s, 2) >= 1 },
+    { id: "t13", name: "本格グルメ通", desc: "SR料理を20種類集める", reward: 500, check: s => countRarOwned(s, 2) >= 20 },
+    { id: "t14", name: "高級料亭の賓客", desc: "SSR料理を初めて獲得する", reward: 400, check: s => countRarOwned(s, 3) >= 1 },
+    { id: "t15", name: "三ツ星の常連", desc: "SSR料理を15種類集める", reward: 1200, check: s => countRarOwned(s, 3) >= 15 },
+    { id: "t16", name: "奇跡の至宝", desc: "UR料理を初めて獲得する", reward: 800, check: s => countRarOwned(s, 4) >= 1 },
+    { id: "t17", name: "伝説の美食家", desc: "UR料理を10種類集める", reward: 2000, check: s => countRarOwned(s, 4) >= 10 },
+    { id: "t18", name: "至宝完全制覇", desc: "UR料理を30種類集める", reward: 5000, check: s => countRarOwned(s, 4) >= 30 },
+    { id: "t19", name: "推しメニュー発見", desc: "お気に入りを1品登録する", reward: 150, check: s => s.favorites.length >= 1 },
+    { id: "t20", name: "こだわりの献立表", desc: "お気に入りを5品登録する", reward: 300, check: s => s.favorites.length >= 5 },
+    { id: "t21", name: "極上マイリストの主", desc: "お気に入りを20品登録する", reward: 700, check: s => s.favorites.length >= 20 },
+    { id: "t22", name: "初めての定食", desc: "定食6連を初めて引く", reward: 200, check: s => s.teishokuCount >= 1 },
+    { id: "t23", name: "定食屋の常連", desc: "定食6連を10回引く", reward: 500, check: s => s.teishokuCount >= 10 },
+    { id: "t24", name: "至高のSランク定食", desc: "定食6連でSランク評価を獲得する", reward: 600, check: s => s.achievedRankS },
+    { id: "t25", name: "プレミアム会員", desc: "プレミアム単発を初めて引く", reward: 250, check: s => s.premiumCount >= 1 },
+    { id: "t26", name: "主食コレクター", desc: "主食を30種類集める", reward: 400, check: s => countCatOwned(s, 0) >= 30 },
+    { id: "t27", name: "主菜コレクター", desc: "主菜を30種類集める", reward: 400, check: s => countCatOwned(s, 1) >= 30 },
+    { id: "t28", name: "副菜コレクター", desc: "副菜を30種類集める", reward: 400, check: s => countCatOwned(s, 2) >= 30 },
+    { id: "t29", name: "汁物コレクター", desc: "汁物を30種類集める", reward: 400, check: s => countCatOwned(s, 3) >= 30 },
+    { id: "t30", name: "スイーツの申し子", desc: "デザートを30種類集める", reward: 400, check: s => countCatOwned(s, 4) >= 30 },
+    { id: "t31", name: "ドリンクソムリエ", desc: "飲み物を30種類集める", reward: 400, check: s => countCatOwned(s, 5) >= 30 }
+  ];
+
+  // =========================================================================
+  // 5. ゲーム状態管理
+  // =========================================================================
+  const DEFAULT_STATE = {
+    coins: 3000, totalPulls: 0, teishokuCount: 0, premiumCount: 0, achievedRankS: false,
+    owned: {}, favorites: [], unlockedTitles: ["t0"], equippedTitle: "t0"
+  };
+  function loadState() {
+    try {
+      const raw = SafeStorage.get(SAVE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
+    } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+  }
+  let state = loadState();
+  let dexPage = 1;
+  const DEX_PER_PAGE = 24;
+  let currentModalFoodId = null;
+
+  function saveState() { try { SafeStorage.set(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+  function isFavorite(id) { return state.favorites.includes(id); }
+
+  function toggleFavorite(id) {
+    SoundEngine.unlock();
+    const idx = state.favorites.indexOf(id);
+    const added = idx === -1;
+    if (added) {
+      state.favorites.push(id);
+      SoundEngine.seFav(true);
+      const f = FOOD_MAP.get(id);
+      showToast("★「" + (f ? f.name : "") + "」をお気に入り登録", "gold");
+    } else {
+      state.favorites.splice(idx, 1);
+      SoundEngine.seFav(false);
+      showToast("お気に入りから外しました", "info");
+    }
+    checkTitles();
+    saveState();
+    updateHeaderUI();
+    syncFavButtons(id);
+    if (!document.getElementById("view-favorites").classList.contains("hidden")) renderFavorites();
+  }
+
+  function syncFavButtons(id) {
+    const fav = isFavorite(id);
+    document.querySelectorAll('[data-fav-btn="' + id + '"]').forEach(btn => {
+      btn.textContent = fav ? "★" : "☆";
+      btn.classList.toggle("bg-amber-400", fav);
+      btn.classList.toggle("text-[#2B1D14]", fav);
+      btn.classList.toggle("bg-black/45", !fav);
+      btn.classList.toggle("text-white/90", !fav);
+    });
+    if (currentModalFoodId === id) updateModalFavBtn(id);
+  }
+
+  // =========================================================================
+  // 6. Gemini テキストAPI（全品個別の食材・香り・食感・説明・英語プロンプト）
+  // =========================================================================
+  const apiKey = ""; // Canvasランタイムが自動注入
+  const TEXT_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-3-flash-preview"];
+  let workingTextModelIdx = 0;
+
+  function makeFallbackInfo(food) {
+    const tierNote = [
+      "毎日の食卓で親しまれる安心の定番メニューです。",
+      "専門店ならではのこだわりが光る人気の一皿です。",
+      "老舗の技と上質な素材が織りなす本格的な味わいです。",
+      "高級料亭や名店の風格を纏う極上の逸品です。",
+      "選び抜かれた最高級食材を惜しみなく注いだ伝説の至宝です。"
+    ][food.rarity];
+    return {
+      ingredients: food.name + "の厳選主食材、季節の薬味・特製調味料",
+      aroma: food.name + "ならではの食欲をそそる豊かな香り",
+      texture: "素材の持ち味を活かした心地よい口当たりと食感",
+      desc: "「" + food.name + "」の素材の旨味を丁寧に引き出した一皿。" + tierNote,
+      enPrompt: "authentic Japanese " + food.name + " (" + food.category + ")"
+    };
+  }
+
+  async function fetchBatchFoodDetails(foods, forceRegen) {
+    const resultMap = new Map();
+    const toFetch = [];
+
+    for (let i = 0; i < foods.length; i++) {
+      const f = foods[i];
+      if (!forceRegen) {
+        const cached = await MediaCache.get("info_" + f.id);
+        if (cached && cached.desc) { resultMap.set(f.id, cached); continue; }
+      }
+      toFetch.push(f);
+    }
+
+    if (toFetch.length === 0) return resultMap;
+
+    const listText = toFetch.map(f => `${f.id}: ${f.name} (${f.category}, ランク:${RAR_NAMES[f.rarity]})`).join("\n");
+    const prompt = `以下の料理それぞれについて、他の料理と絶対に被らない固有の解説をJSON配列のみで返してください。\n各要素は {"id":数値, "ingredients":"主な食材(25字以内)", "aroma":"香り(25字以内)", "texture":"食感(25字以内)", "desc":"調理の特徴や味わいを具体的に描写した2文の料理説明(80字前後)", "enPrompt":"その料理単体1品だけを写真で描くための具体的な英語フレーズ"} としてください。\n\n対象料理:\n${listText}`;
+
+    const payload = {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: "application/json" }
+    };
+
+    let parsed = null;
+    for (let attempt = 0; attempt < TEXT_MODELS.length; attempt++) {
+      const idx = (workingTextModelIdx + attempt) % TEXT_MODELS.length;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODELS[idx]}:generateContent?key=${apiKey}`;
+      try {
+        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        if (!txt) continue;
+        const clean = txt.replace(/```json|```/g, "").trim();
+        const arr = JSON.parse(clean);
+        if (Array.isArray(arr)) {
+          workingTextModelIdx = idx;
+          parsed = arr;
+          break;
+        }
+      } catch (e) {}
+    }
+
+    if (parsed) {
+      for (let i = 0; i < parsed.length; i++) {
+        const it = parsed[i];
+        if (!it || !it.id) continue;
+        const info = {
+          ingredients: it.ingredients || "",
+          aroma: it.aroma || "",
+          texture: it.texture || "",
+          desc: it.desc || "",
+          enPrompt: it.enPrompt || ""
+        };
+        resultMap.set(Number(it.id), info);
+        await MediaCache.set("info_" + it.id, info);
+      }
+    }
+
+    // 取得漏れは個別フォールバックで補完
+    for (let i = 0; i < toFetch.length; i++) {
+      const f = toFetch[i];
+      if (!resultMap.has(f.id)) {
+        resultMap.set(f.id, makeFallbackInfo(f));
+      }
+    }
+    return resultMap;
+  }
+
+  // =========================================================================
+  // 7. Gemini 画像API（単体料理だけのリアル写真・自動フォールバックチェーン）
+  // =========================================================================
+  const IMAGE_ENDPOINTS = [
+    { type: "predict", url: () => `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}` },
+    { type: "generateContent", url: () => `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}` },
+    { type: "generateContent", url: () => `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${apiKey}` },
+    { type: "generateContent", url: () => `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}` },
+    { type: "generateContent", url: () => `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${apiKey}` }
+  ];
+
+  let workingImgIdx = null;
+  const inFlightImg = new Map();
+  const imgQueue = {
+    tasks: [], running: 0, max: 2,
+    enqueue(fn) {
+      return new Promise((resolve, reject) => { this.tasks.push({ fn, resolve, reject }); this.run(); });
+    },
+    async run() {
+      if (this.running >= this.max || this.tasks.length === 0) return;
+      const item = this.tasks.shift();
+      this.running++;
+      try { item.resolve(await item.fn()); } catch (e) { item.reject(e); }
+      finally { setTimeout(() => { this.running--; this.run(); }, 260); }
+    }
+  };
+
+  async function postJsonRetry(url, payload) {
+    let lastErr = "通信エラー";
+    for (let a = 0; a < 2; a++) {
+      try {
+        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        if (res.ok) return await res.json();
+        lastErr = "HTTP " + res.status;
+        if ((res.status === 429 || res.status === 500 || res.status === 503) && a === 0) {
+          await new Promise(r => setTimeout(r, 900)); continue;
+        }
+        throw new Error(lastErr);
+      } catch (err) {
+        lastErr = err.message || "ネットワークエラー";
+        if (a === 0 && !lastErr.startsWith("HTTP 400") && !lastErr.startsWith("HTTP 403") && !lastErr.startsWith("HTTP 404")) {
+          await new Promise(r => setTimeout(r, 900));
+        } else throw new Error(lastErr);
+      }
+    }
+    throw new Error(lastErr);
+  }
+
+  async function callImgEndpoint(ep, prompt) {
+    if (ep.type === "predict") {
+      const data = await postJsonRetry(ep.url(), { instances: [{ prompt }], parameters: { sampleCount: 1 } });
+      const b64 = data && data.predictions && data.predictions[0] && data.predictions[0].bytesBase64Encoded;
+      if (!b64) throw new Error("画像データなし");
+      return "data:" + (data.predictions[0].mimeType || "image/png") + ";base64," + b64;
+    } else {
+      const data = await postJsonRetry(ep.url(), {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
+      });
+      const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+      for (let i = 0; i < parts.length; i++) {
+        const inl = parts[i].inlineData || parts[i].inline_data;
+        if (inl && inl.data) return "data:" + (inl.mimeType || inl.mime_type || "image/png") + ";base64," + inl.data;
+      }
+      throw new Error("画像データなし");
+    }
+  }
+
+  function buildPhotoPrompt(food, info) {
+    const subject = (info && info.enPrompt) ? info.enPrompt : `Japanese dish "${food.name}" (${food.category})`;
+    let style = "warm natural daylight, authentic Japanese ceramic dish or cafe tableware on a warm wooden table";
+    if (food.rarity === 4) {
+      style = "ULTRA LUXURY MICHELIN 3-STAR PRESENTATION: exquisite black-and-gold Japanese lacquerware or gold-rimmed Arita porcelain, subtle edible gold leaf accents, dramatic studio lighting, jewel-like sheen";
+    } else if (food.rarity === 3) {
+      style = "HIGH-END FINE DINING RYOTEI PRESENTATION: handcrafted luxury Arita porcelain or fine lacquerware, dramatic gourmet studio lighting";
+    } else if (food.rarity === 2) {
+      style = "artisan specialty restaurant ceramic tableware, warm directional culinary photography";
+    }
+    return `Ultra-realistic commercial food photography of ONLY ONE single isolated dish: ${subject}. Served alone in one appropriate plate, bowl, or glass. ${style}. Shallow depth of field, appetizing glossy texture, 8k DSLR photo. Strictly show ONLY this single menu item by itself. No side dishes, no extra bowls, no tray, no menu, no text, no letters, no watermark, no hands.`;
+  }
+
+  async function generateFoodPhoto(food, info, forceRegen) {
+    const key = "img_" + food.id;
+    if (!forceRegen) {
+      const cached = await MediaCache.get(key);
+      if (cached) return cached;
+      if (inFlightImg.has(food.id)) return inFlightImg.get(food.id);
+    }
+    const prompt = buildPhotoPrompt(food, info);
+    const p = imgQueue.enqueue(async () => {
+      const order = [];
+      if (workingImgIdx !== null) order.push(workingImgIdx);
+      for (let i = 0; i < IMAGE_ENDPOINTS.length; i++) if (i !== workingImgIdx) order.push(i);
+      let lastErr = new Error("撮影失敗");
+      for (let i = 0; i < order.length; i++) {
+        const idx = order[i];
+        try {
+          const url = await callImgEndpoint(IMAGE_ENDPOINTS[idx], prompt);
+          workingImgIdx = idx;
+          await MediaCache.set(key, url);
+          return url;
+        } catch (err) { lastErr = err; }
+      }
+      throw lastErr;
+    }).finally(() => { inFlightImg.delete(food.id); });
+    inFlightImg.set(food.id, p);
+    return p;
+  }
+
+  // =========================================================================
+  // 8. ガチャ抽選・定食評価・称号チェック
+  // =========================================================================
+  function rollRarity(isPremium) {
+    const r = Math.random() * 100;
+    if (isPremium) {
+      if (r < 14) return 4; // UR 14%
+      if (r < 46) return 3; // SSR 32%
+      return 2;             // SR 54%
+    }
+    if (r < 3) return 4;    // UR 3%
+    if (r < 10) return 3;   // SSR 7%
+    if (r < 25) return 2;   // SR 15%
+    if (r < 55) return 1;   // R 30%
+    return 0;               // N 45%
+  }
+
+  function drawFromPool(pool, isPremium) {
+    const rar = rollRarity(isPremium);
+    const matching = pool.filter(f => f.rarity === rar);
+    const target = matching.length > 0 ? matching : pool;
+    return target[Math.floor(Math.random() * target.length)];
+  }
+
+  function recordPulls(foods) {
+    let refund = 0;
+    const refMap = [20, 40, 80, 180, 400];
+    const results = foods.map(food => {
+      state.totalPulls += 1;
+      const prev = state.owned[food.id] || 0;
+      const isNew = prev === 0;
+      state.owned[food.id] = prev + 1;
+      if (!isNew) refund += refMap[food.rarity];
+      return { food, isNew };
+    });
+    state.coins += refund;
+    return { results, refund };
+  }
+
+  function evaluateTeishoku(foods) {
+    const scMap = [10, 18, 34, 55, 85];
+    const score = foods.reduce((s, f) => s + scMap[f.rarity], 0);
+    const lux = foods.filter(f => f.rarity >= 3).length;
+    if (score >= 165 || lux >= 2) return { rank: "S", bonus: 500, title: "極上懐石・至高定食", desc: "高級料亭や至宝クラスが並ぶ、息を呑むほど豪華な食卓！" };
+    if (score >= 125) return { rank: "A", bonus: 300, title: "名店ごちそう定食", desc: "本格派の逸品が光る、満足感たっぷりのご褒美定食！" };
+    if (score >= 95) return { rank: "B", bonus: 180, title: "彩り満腹定食", desc: "人気メニューがバランスよく揃った美味しい定食！" };
+    return { rank: "C", bonus: 120, title: "ほっこり日常定食", desc: "6カテゴリが揃った毎日食べたくなる和モダン定食！" };
+  }
+
+  function checkTitles() {
+    const newly = [];
+    for (let i = 0; i < TITLES_DB.length; i++) {
+      const t = TITLES_DB[i];
+      if (!state.unlockedTitles.includes(t.id) && t.check(state)) {
+        state.unlockedTitles.push(t.id);
+        if (t.reward > 0) state.coins += t.reward;
+        newly.push(t);
+      }
+    }
+    if (newly.length > 0) {
+      SoundEngine.seTitle();
+      newly.forEach(t => showToast("🏆 称号解除「" + t.name + "」(+" + t.reward + "C)", "gold"));
+    }
+  }
+
+  // =========================================================================
+  // 9. ガチャ実行アクション
+  // =========================================================================
+  function pullTeishoku() {
+    SoundEngine.unlock();
+    if (state.coins < 500) { showToast("コイン不足！右上の「🍚 まかない補給」で無料補充できます。", "error"); return; }
+    SoundEngine.seRoll();
+    state.coins -= 500;
+    state.teishokuCount += 1;
+    // 自然な定食順（主食→主菜→副菜→汁物→デザート→飲み物）のまま表示
+    const foods = FOOD_BY_CAT.map(pool => drawFromPool(pool, false));
+    SoundEngine.seRarity(Math.max(...foods.map(f => f.rarity)));
+    const { results, refund } = recordPulls(foods);
+    const ev = evaluateTeishoku(foods);
+    state.coins += ev.bonus;
+    if (ev.rank === "S") state.achievedRankS = true;
+    checkTitles(); saveState(); updateHeaderUI();
+    if (refund > 0) showToast("かぶり還元 +" + refund + "C！", "info");
+    renderTeishokuResults(results, ev);
+  }
+
+  function pullSingle(isPremium) {
+    SoundEngine.unlock();
+    const cost = isPremium ? 300 : 100;
+    if (state.coins < cost) { showToast("コイン不足！右上の「🍚 まかない補給」で無料補充できます。", "error"); return; }
+    SoundEngine.seRoll();
+    state.coins -= cost;
+    if (isPremium) state.premiumCount += 1;
+    const food = drawFromPool(FOOD_DB, isPremium);
+    SoundEngine.seRarity(food.rarity);
+    const { results, refund } = recordPulls([food]);
+    checkTitles(); saveState(); updateHeaderUI();
+    if (refund > 0) showToast("かぶり還元 +" + refund + "C！", "info");
+    renderSingleResult(results[0]);
+  }
+
+  function claimMakanai() {
+    SoundEngine.unlock();
+    SoundEngine.seCoin();
+    state.coins += 1000;
+    saveState(); updateHeaderUI();
+    showToast("🍚 まかない補給！ +1,000C 補充しました！", "success");
+  }
+
+  // =========================================================================
+  // 10. UIレンダリング（定食6連3×2 / 単発横長1枚 / 図鑑 / お気に入り / 称号）
+  // =========================================================================
+  function getRarBadge(r) {
+    if (r === 4) return "bg-gradient-to-r from-pink-500 via-yellow-400 to-cyan-400 text-[#1A1412] shadow ring-1 ring-yellow-200";
+    if (r === 3) return "bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-[#2B1D14] shadow-sm";
+    if (r === 2) return "bg-gradient-to-r from-purple-700 to-indigo-600 text-white shadow-sm";
+    if (r === 1) return "bg-blue-600 text-white";
+    return "bg-stone-400 text-white";
+  }
+
+  function updateHeaderUI() {
+    document.getElementById("header-coins").textContent = state.coins.toLocaleString();
+    document.getElementById("header-dex-count").textContent = countOwned(state).toLocaleString();
+    document.getElementById("nav-fav-count").textContent = state.favorites.length;
+    const eq = TITLES_DB.find(t => t.id === state.equippedTitle) || TITLES_DB[0];
+    document.getElementById("equipped-title-text").textContent = eq.name;
+  }
+
+  // 定食6連：スクロールなしで6枚一望できる3×2（スマホ2×3）グリッド
+  function renderTeishokuResults(results, ev) {
+    document.getElementById("gacha-empty-state").classList.add("hidden");
+    document.getElementById("gacha-result-area").classList.remove("hidden");
+
+    const banner = document.getElementById("teishoku-eval-banner");
+    banner.classList.remove("hidden");
+    const rankColors = { S: "from-[#E6B84C] to-[#B07A12]", A: "from-[#C64B2C] to-[#943015]", B: "from-[#3A6648] to-[#264530]", C: "from-[#8A7564] to-[#615144]" };
+    const badge = document.getElementById("eval-rank-badge");
+    badge.className = "w-6 h-6 rounded-md flex items-center justify-center font-mincho font-black text-sm text-white bg-gradient-to-br " + rankColors[ev.rank];
+    badge.textContent = ev.rank;
+    document.getElementById("eval-combo-title").textContent = ev.title;
+    document.getElementById("eval-combo-desc").textContent = ev.desc;
+    document.getElementById("eval-bonus-coins").textContent = "+" + ev.bonus + "C ボーナス";
+
+    const grid = document.getElementById("gacha-cards-grid");
+    grid.className = "teishoku-viewport-grid";
+    grid.innerHTML = "";
+
+    const wrapRefs = [];
+    results.forEach(({ food, isNew }) => {
+      const isUR = food.rarity === 4;
+      const fav = isFavorite(food.id);
+      const wrapId = "tw-" + food.id + "-" + Math.random().toString(36).slice(2, 6);
+      const card = document.createElement("div");
+      card.className = "rounded-2xl overflow-hidden rarity-" + food.rarity + " card-pop cursor-pointer hover:shadow-lg transition flex flex-col min-h-0";
+      card.setAttribute("data-action", "open-food");
+      card.setAttribute("data-food-id", String(food.id));
+
+      const favCls = fav ? "bg-amber-400 text-[#2B1D14]" : "bg-black/45 text-white/90 hover:bg-black/65";
+      card.innerHTML =
+        '<div id="' + wrapId + '" data-dish-wrap="' + food.id + '" data-is-new="' + (isNew ? "1" : "0") + '" class="relative flex-1 min-h-0 w-full bg-[#F2E8D9] flex flex-col items-center justify-center overflow-hidden shimmer">' +
+          '<div class="text-2xl">' + CAT_ICONS[food.catIndex] + '</div>' +
+          '<div class="text-[10px] font-bold text-[#7A6758] bg-white/90 px-2 py-0.5 rounded-full mt-1"><i class="fa-solid fa-spinner fa-spin mr-1 text-[#C64B2C]"></i>撮影中...</div>' +
+          (isNew ? '<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-black bg-[#C64B2C] text-white z-10">NEW</span>' : '') +
+          '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[9px] font-black z-10 ' + getRarBadge(food.rarity) + '">' + (isUR ? "👑 UR" : RAR_NAMES[food.rarity]) + '</span>' +
+          '<button type="button" data-action="toggle-fav" data-food-id="' + food.id + '" data-fav-btn="' + food.id + '" class="' + favCls + ' absolute bottom-1.5 right-1.5 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black z-20 cursor-pointer">' + (fav ? "★" : "☆") + '</button>' +
+        '</div>' +
+        '<div class="px-2.5 py-1.5 shrink-0 flex items-center justify-between gap-1 relative z-10">' +
+          '<div class="min-w-0">' +
+            '<div class="text-[9px] font-bold ' + (isUR ? "text-amber-300" : "text-[#7A6758]") + '">' + CAT_ICONS[food.catIndex] + ' ' + food.category + '</div>' +
+            '<div class="font-mincho font-extrabold text-xs sm:text-sm truncate ' + (isUR ? "text-amber-100" : "text-[#2B1D14]") + '">' + food.name + '</div>' +
+          '</div>' +
+          '<i class="fa-solid fa-circle-info text-xs shrink-0 ' + (isUR ? "text-amber-300/80" : "text-[#C64B2C]/70") + '"></i>' +
+        '</div>';
+      grid.appendChild(card);
+      wrapRefs.push({ food, wrapId, isNew });
+    });
+
+    // バッチで固有解説を取得し、各料理の単体写真を生成
+    const foods = results.map(r => r.food);
+    fetchBatchFoodDetails(foods, false).then(infoMap => {
+      wrapRefs.forEach(({ food, wrapId, isNew }) => {
+        loadPhotoIntoWrap(food, infoMap.get(food.id), wrapId, isNew, false);
+      });
+    });
+  }
+
+  // 単発／プレミアム単発：スクロールなしで画面中央に収まる横長カード1枚
+  function renderSingleResult({ food, isNew }) {
+    document.getElementById("gacha-empty-state").classList.add("hidden");
+    document.getElementById("gacha-result-area").classList.remove("hidden");
+    document.getElementById("teishoku-eval-banner").classList.add("hidden");
+
+    const grid = document.getElementById("gacha-cards-grid");
+    grid.className = "flex justify-center pt-1";
+    const isUR = food.rarity === 4;
+    const fav = isFavorite(food.id);
+    const wrapId = "sw-" + food.id + "-" + Math.random().toString(36).slice(2, 6);
+    const favCls = fav ? "bg-amber-400 text-[#2B1D14]" : "bg-black/45 text-white/90 hover:bg-black/65";
+
+    grid.innerHTML =
+      '<div class="w-full max-w-4xl rounded-3xl overflow-hidden rarity-' + food.rarity + ' card-pop grid grid-cols-1 md:grid-cols-12 shadow-lg">' +
+        '<div id="' + wrapId + '" data-dish-wrap="' + food.id + '" data-is-new="' + (isNew ? "1" : "0") + '" class="md:col-span-6 relative aspect-[4/3] bg-[#F2E8D9] flex flex-col items-center justify-center overflow-hidden shimmer">' +
+          '<div class="text-4xl mb-1">' + CAT_ICONS[food.catIndex] + '</div>' +
+          '<div class="text-xs font-bold text-[#7A6758] bg-white/90 px-3 py-1 rounded-full"><i class="fa-solid fa-spinner fa-spin mr-1 text-[#C64B2C]"></i>単体写真を撮影中...</div>' +
+          (isNew ? '<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-xs font-black bg-[#C64B2C] text-white z-10">NEW!</span>' : '') +
+          '<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-md text-xs font-black z-10 ' + getRarBadge(food.rarity) + '">' + (isUR ? "👑 UR 至宝" : RAR_NAMES[food.rarity] + " " + RAR_LABELS[food.rarity]) + '</span>' +
+          '<button type="button" data-action="toggle-fav" data-food-id="' + food.id + '" data-fav-btn="' + food.id + '" class="' + favCls + ' absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full flex items-center justify-center text-base font-black z-20 cursor-pointer">' + (fav ? "★" : "☆") + '</button>' +
+        '</div>' +
+        '<div class="md:col-span-6 p-4 flex flex-col justify-between gap-2 relative z-10">' +
+          '<div class="space-y-2">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="text-xs font-bold px-2 py-0.5 rounded ' + (isUR ? "bg-amber-900/60 text-amber-200" : "bg-[#F2E8D9] text-[#5C493C]") + '">' + CAT_ICONS[food.catIndex] + ' ' + food.category + '</span>' +
+              '<span class="text-xs font-bold ' + (isUR ? "text-amber-300" : "text-[#7A6758]") + '">獲得 ' + (state.owned[food.id] || 1) + '回</span>' +
+            '</div>' +
+            '<h3 class="font-mincho text-xl sm:text-2xl font-extrabold ' + (isUR ? "text-amber-100" : "text-[#2B1D14]") + '">' + food.name + '</h3>' +
+            '<div class="space-y-1.5 text-xs">' +
+              '<div class="rounded-xl p-2 ' + (isUR ? "bg-black/35 text-amber-100" : "bg-[#FAF5EC] text-[#3E2D23] border border-[#E5D7C3]") + '"><span class="font-bold ' + (isUR ? "text-amber-300" : "text-[#8C4520]") + '">🥕 主な食材: </span><span id="single-ing">料理解説を取得中...</span></div>' +
+              '<div class="grid grid-cols-2 gap-1.5">' +
+                '<div class="rounded-xl p-2 ' + (isUR ? "bg-black/35 text-amber-100" : "bg-[#FAF5EC] text-[#3E2D23] border border-[#E5D7C3]") + '"><div class="font-bold ' + (isUR ? "text-amber-300" : "text-[#3A6648]") + '">🍃 香り</div><div id="single-aro" class="mt-0.5">取得中...</div></div>' +
+                '<div class="rounded-xl p-2 ' + (isUR ? "bg-black/35 text-amber-100" : "bg-[#FAF5EC] text-[#3E2D23] border border-[#E5D7C3]") + '"><div class="font-bold ' + (isUR ? "text-amber-300" : "text-[#B45309]") + '">🥢 食感</div><div id="single-tex" class="mt-0.5">取得中...</div></div>' +
+              '</div>' +
+              '<div class="rounded-xl p-2.5 ' + (isUR ? "bg-black/40 text-amber-100/95" : "bg-[#FFF9F2] text-[#3E2D23] border border-[#E8D2BC]") + '"><div class="font-bold ' + (isUR ? "text-amber-300" : "text-[#C64B2C]") + ' mb-0.5">📖 料理説明</div><p id="single-desc" class="leading-relaxed">料理解説を取得中...</p></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center justify-end gap-2 pt-1">' +
+            '<button type="button" data-action="open-food" data-food-id="' + food.id + '" class="px-3 py-1.5 rounded-xl bg-[#3A6648] text-white text-xs font-bold cursor-pointer">拡大・再撮影</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    fetchBatchFoodDetails([food], false).then(infoMap => {
+      const info = infoMap.get(food.id) || makeFallbackInfo(food);
+      const ingEl = document.getElementById("single-ing");
+      if (ingEl) {
+        ingEl.textContent = info.ingredients;
+        document.getElementById("single-aro").textContent = info.aroma;
+        document.getElementById("single-tex").textContent = info.texture;
+        document.getElementById("single-desc").textContent = info.desc;
+      }
+      loadPhotoIntoWrap(food, info, wrapId, isNew, false);
+    });
+  }
+
+  function applyPhotoToWrap(food, wrapId, dataUrl, isNew) {
+    const el = document.getElementById(wrapId);
+    if (!el) return;
+    const isUR = food.rarity === 4;
+    const fav = isFavorite(food.id);
+    const favCls = fav ? "bg-amber-400 text-[#2B1D14]" : "bg-black/45 text-white/90 hover:bg-black/65";
+    el.classList.remove("shimmer");
+    el.innerHTML =
+      '<img src="' + dataUrl + '" alt="' + food.name + '" class="w-full h-full object-cover">' +
+      (isNew ? '<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-black bg-[#C64B2C] text-white z-10">NEW</span>' : '') +
+      '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[9px] font-black z-10 ' + getRarBadge(food.rarity) + '">' + (isUR ? "👑 UR" : RAR_NAMES[food.rarity]) + '</span>' +
+      '<button type="button" data-action="toggle-fav" data-food-id="' + food.id + '" data-fav-btn="' + food.id + '" class="' + favCls + ' absolute bottom-1.5 right-1.5 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black z-20 cursor-pointer">' + (fav ? "★" : "☆") + '</button>';
+  }
+
+  function syncPhotoEverywhere(food, dataUrl) {
+    document.querySelectorAll('[data-dish-wrap="' + food.id + '"]').forEach(el => {
+      applyPhotoToWrap(food, el.id, dataUrl, el.getAttribute("data-is-new") === "1");
+    });
+    if (currentModalFoodId === food.id) {
+      const wrap = document.getElementById("modal-image-wrap");
+      if (wrap) {
+        wrap.classList.remove("shimmer");
+        wrap.innerHTML = '<img src="' + dataUrl + '" alt="' + food.name + '" class="w-full h-full object-cover">';
+        document.getElementById("modal-regen-label").textContent = "🔄 単体写真を再撮影する";
+      }
+    }
+  }
+
+  async function loadPhotoIntoWrap(food, info, wrapId, isNew, forceRegen) {
+    try {
+      const url = await generateFoodPhoto(food, info, forceRegen);
+      syncPhotoEverywhere(food, url);
+      SoundEngine.seShutter();
+    } catch (err) {
+      const el = document.getElementById(wrapId);
+      if (!el) return;
+      const isUR = food.rarity === 4;
+      const fav = isFavorite(food.id);
+      const favCls = fav ? "bg-amber-400 text-[#2B1D14]" : "bg-black/45 text-white/90 hover:bg-black/65";
+      el.classList.remove("shimmer");
+      el.innerHTML =
+        '<div class="text-center p-2">' +
+          '<div class="text-2xl">' + CAT_ICONS[food.catIndex] + '</div>' +
+          '<button type="button" data-action="retry-card-photo" data-food-id="' + food.id + '" data-wrap-id="' + wrapId + '" class="mt-1 px-2.5 py-1 rounded-full bg-[#C64B2C] text-white text-[10px] font-bold shadow cursor-pointer">🔄 再撮影</button>' +
+        '</div>' +
+        '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[9px] font-black z-10 ' + getRarBadge(food.rarity) + '">' + (isUR ? "👑 UR" : RAR_NAMES[food.rarity]) + '</span>' +
+        '<button type="button" data-action="toggle-fav" data-food-id="' + food.id + '" data-fav-btn="' + food.id + '" class="' + favCls + ' absolute bottom-1.5 right-1.5 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black z-20 cursor-pointer">' + (fav ? "★" : "☆") + '</button>';
+    }
+  }
+
+  function shootVisibleMissing() {
+    SoundEngine.unlock();
+    SoundEngine.seClick();
+    const wraps = Array.from(document.querySelectorAll("[data-dish-wrap]")).filter(el => {
+      const r = el.getBoundingClientRect();
+      return (r.width > 0 || r.height > 0) && !el.querySelector("img");
+    });
+    if (wraps.length === 0) { showToast("表示中の料理はすべて撮影済みです！", "info"); return; }
+    showToast("📸 " + wraps.length + "品の撮影を開始します...", "info");
+    wraps.forEach(async el => {
+      const food = FOOD_MAP.get(Number(el.getAttribute("data-dish-wrap")));
+      if (!food) return;
+      el.classList.add("shimmer");
+      el.innerHTML = '<div class="text-2xl">' + CAT_ICONS[food.catIndex] + '</div><div class="text-[10px] font-bold text-[#7A6758] bg-white/90 px-2 py-0.5 rounded-full mt-1"><i class="fa-solid fa-spinner fa-spin mr-1 text-[#C64B2C]"></i>撮影中...</div>';
+      const info = await MediaCache.get("info_" + food.id);
+      loadPhotoIntoWrap(food, info, el.id, el.getAttribute("data-is-new") === "1", false);
+    });
+  }
+
+  // タブ切替
+  function switchTab(tab) {
+    SoundEngine.unlock();
+    SoundEngine.seClick();
+    ["gacha", "dex", "favorites", "titles"].forEach(t => {
+      document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+    });
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      const active = btn.getAttribute("data-tab") === tab;
+      btn.classList.toggle("border-[#C64B2C]", active);
+      btn.classList.toggle("text-[#C64B2C]", active);
+      btn.classList.toggle("border-transparent", !active);
+      btn.classList.toggle("text-[#7A6758]", !active);
+    });
+    if (tab === "dex") renderDex();
+    if (tab === "favorites") renderFavorites();
+    if (tab === "titles") renderTitles();
+  }
+
+  // 図鑑（デフォルト: レアリティ高い順 UR→N）
+  function renderDex() {
+    const ownedCount = countOwned(state);
+    document.getElementById("dex-total-owned").textContent = ownedCount.toLocaleString() + " / " + FOOD_DB.length.toLocaleString() + "種";
+    document.getElementById("dex-total-pct").textContent = ((ownedCount / FOOD_DB.length) * 100).toFixed(1) + "%";
+
+    document.getElementById("dex-category-bars").innerHTML = CATEGORIES.map((cat, idx) => {
+      const tot = FOOD_BY_CAT[idx].length;
+      const own = countCatOwned(state, idx);
+      const pct = Math.round((own / tot) * 100);
+      return '<div class="bg-[#FAF5EC] rounded-lg px-2 py-1 border border-[#E5D7C3]">' +
+        '<div class="flex justify-between text-[10px] font-bold"><span>' + CAT_ICONS[idx] + cat + '</span><span class="text-[#C64B2C]">' + own + '/' + tot + '</span></div>' +
+        '<div class="w-full h-1 bg-[#E5D7C3] rounded-full overflow-hidden mt-0.5"><div class="h-full bg-[#3A6648]" style="width:' + pct + '%"></div></div>' +
+      '</div>';
+    }).join("");
+
+    const q = document.getElementById("dex-search").value.trim().toLowerCase();
+    const fCat = document.getElementById("dex-filter-cat").value;
+    const fRar = document.getElementById("dex-filter-rarity").value;
+    const fOwn = document.getElementById("dex-filter-owned").value;
+
+    // 必ずレアリティ高い順（UR→SSR→SR→R→N）でソート
+    const filtered = FOOD_DB.filter(item => {
+      if (fCat !== "ALL" && String(item.catIndex) !== fCat) return false;
+      if (fRar !== "ALL" && String(item.rarity) !== fRar) return false;
+      const owned = !!state.owned[item.id];
+      if (fOwn === "OWNED" && !owned) return false;
+      if (fOwn === "UNOWNED" && owned) return false;
+      if (q && !item.name.toLowerCase().includes(q)) return false;
+      return true;
+    }).sort((a, b) => (b.rarity - a.rarity) || (a.catIndex - b.catIndex) || (a.id - b.id));
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / DEX_PER_PAGE));
+    if (dexPage > totalPages) dexPage = totalPages;
+    if (dexPage < 1) dexPage = 1;
+
+    const slice = filtered.slice((dexPage - 1) * DEX_PER_PAGE, dexPage * DEX_PER_PAGE);
+    const grid = document.getElementById("dex-grid");
+    grid.innerHTML = "";
+
+    if (slice.length === 0) {
+      grid.innerHTML = '<div class="col-span-full text-center py-10 text-xs text-[#7A6758]">条件に一致する料理がありません</div>';
+    } else {
+      slice.forEach(item => {
+        const count = state.owned[item.id] || 0;
+        if (count === 0) {
+          const card = document.createElement("div");
+          card.className = "bg-[#F2E8D9]/75 rounded-xl p-2.5 border border-[#E5D7C3] flex flex-col items-center justify-center text-center opacity-75 min-h-[110px] relative";
+          card.innerHTML =
+            '<span class="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[9px] font-black ' + getRarBadge(item.rarity) + '">' + RAR_NAMES[item.rarity] + '</span>' +
+            '<div class="text-xl my-0.5 grayscale opacity-50">' + CAT_ICONS[item.catIndex] + '</div>' +
+            '<div class="text-[11px] font-bold text-[#8A7564]">？？？</div>' +
+            '<div class="text-[9px] text-[#9A8777]">' + item.category + '</div>';
+          grid.appendChild(card);
+        } else {
+          grid.appendChild(createListCard(item, count));
+        }
+      });
+    }
+
+    document.getElementById("dex-page-info").textContent = dexPage + " / " + totalPages + " ページ（全" + filtered.length + "件）";
+    document.getElementById("dex-prev-btn").disabled = dexPage <= 1;
+    document.getElementById("dex-next-btn").disabled = dexPage >= totalPages;
+  }
+
+  function createListCard(food, count) {
+    const isUR = food.rarity === 4;
+    const fav = isFavorite(food.id);
+    const wrapId = "lc-" + food.id + "-" + Math.random().toString(36).slice(2, 6);
+    const favCls = fav ? "bg-amber-400 text-[#2B1D14]" : "bg-black/45 text-white/90 hover:bg-black/65";
+    const card = document.createElement("div");
+    card.className = "rounded-xl overflow-hidden rarity-" + food.rarity + " cursor-pointer hover:shadow-md transition flex flex-col";
+    card.setAttribute("data-action", "open-food");
+    card.setAttribute("data-food-id", String(food.id));
+    card.innerHTML =
+      '<div id="' + wrapId + '" data-dish-wrap="' + food.id + '" data-is-new="0" class="relative w-full aspect-[4/3] bg-[#F2E8D9] flex items-center justify-center overflow-hidden">' +
+        '<span class="text-2xl">' + CAT_ICONS[food.catIndex] + '</span>' +
+        '<span class="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[9px] font-black z-10 ' + getRarBadge(food.rarity) + '">' + RAR_NAMES[food.rarity] + '</span>' +
+        '<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/55 text-white text-[9px] font-bold z-10">×' + count + '</span>' +
+        '<button type="button" data-action="toggle-fav" data-food-id="' + food.id + '" data-fav-btn="' + food.id + '" class="' + favCls + ' absolute bottom-1 right-1 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black z-20 cursor-pointer">' + (fav ? "★" : "☆") + '</button>' +
+      '</div>' +
+      '<div class="p-2 relative z-10">' +
+        '<div class="text-[11px] font-bold truncate ' + (isUR ? "text-amber-200" : "text-[#2B1D14]") + '">' + food.name + '</div>' +
+        '<div class="text-[9px] ' + (isUR ? "text-amber-200/75" : "text-[#7A6758]") + '">' + food.category + '</div>' +
+      '</div>';
+    MediaCache.get("img_" + food.id).then(url => {
+      if (url) applyPhotoToWrap(food, wrapId, url, false);
+    });
+    return card;
+  }
+
+  // お気に入り（デフォルト: レアリティ高い順 UR→N）
+  function renderFavorites() {
+    const list = state.favorites
+      .map(id => FOOD_MAP.get(id))
+      .filter(Boolean)
+      .sort((a, b) => (b.rarity - a.rarity) || (a.catIndex - b.catIndex) || (a.id - b.id));
+    document.getElementById("fav-total-count").textContent = list.length;
+    const grid = document.getElementById("favorites-grid");
+    grid.innerHTML = "";
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-8 text-center border border-[#E5D7C3] text-xs text-[#6E5B4C]">まだお気に入りメニューがありません。カードの「☆」ボタンで登録できます。</div>';
+      return;
+    }
+    list.forEach(food => grid.appendChild(createListCard(food, state.owned[food.id] || 1)));
+  }
+
+  // 称号
+  function renderTitles() {
+    document.getElementById("titles-unlocked-count").textContent = state.unlockedTitles.length;
+    document.getElementById("stats-total-pulls").textContent = state.totalPulls.toLocaleString();
+    const grid = document.getElementById("titles-grid");
+    grid.innerHTML = "";
+    TITLES_DB.forEach(t => {
+      const unlocked = state.unlockedTitles.includes(t.id);
+      const eq = state.equippedTitle === t.id;
+      const div = document.createElement("div");
+      div.className = "rounded-xl p-3 border-2 " + (eq ? "bg-[#FFF9F0] border-[#D4AF37] shadow" : unlocked ? "bg-white border-[#E5D7C3]" : "bg-[#F2E8D9]/60 border-[#E5D7C3] opacity-65");
+      div.innerHTML =
+        '<div class="flex items-start justify-between gap-1">' +
+          '<div><div class="font-mincho font-extrabold text-xs text-[#2B1D14]"><i class="fa-solid ' + (unlocked ? "fa-crown text-[#D4AF37]" : "fa-lock text-[#9A8777]") + ' mr-1"></i>' + t.name + '</div><p class="text-[11px] text-[#6E5B4C] mt-0.5">' + t.desc + '</p></div>' +
+          (t.reward > 0 ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] shrink-0">+' + t.reward + 'C</span>' : '') +
+        '</div>' +
+        '<div class="mt-2 flex justify-end">' +
+          (eq ? '<span class="text-[11px] font-bold text-[#B45309]">✓ 装備中</span>' : unlocked ? '<button type="button" data-action="equip-title" data-title-id="' + t.id + '" class="px-2.5 py-0.5 rounded-lg bg-[#3A6648] text-white text-[11px] font-bold cursor-pointer">装備する</button>' : '<span class="text-[10px] text-[#9A8777]">未解除</span>') +
+        '</div>';
+      grid.appendChild(div);
+    });
+  }
+
+  // 詳細モーダル
+  function updateModalFavBtn(id) {
+    const fav = isFavorite(id);
+    const btn = document.getElementById("modal-fav-btn");
+    document.getElementById("modal-fav-icon").textContent = fav ? "★" : "☆";
+    document.getElementById("modal-fav-text").textContent = fav ? "お気に入り済" : "お気に入り";
+    btn.className = fav
+      ? "px-3 py-1 rounded-full text-xs font-black bg-amber-400 text-[#2B1D14] border border-amber-500 flex items-center gap-1 cursor-pointer"
+      : "px-3 py-1 rounded-full text-xs font-bold bg-[#FAF5EC] text-[#6E5B4C] border border-[#D8CBB8] flex items-center gap-1 cursor-pointer";
+  }
+
+  async function openFoodModal(id) {
+    SoundEngine.seClick();
+    const food = FOOD_MAP.get(id);
+    if (!food) return;
+    currentModalFoodId = id;
+    document.getElementById("food-modal").classList.remove("modal-hidden");
+
+    const rarEl = document.getElementById("modal-rarity");
+    rarEl.className = "px-2 py-0.5 rounded-md text-xs font-black " + getRarBadge(food.rarity);
+    rarEl.textContent = food.rarity === 4 ? "👑 UR 至宝" : RAR_NAMES[food.rarity] + " " + RAR_LABELS[food.rarity];
+    document.getElementById("modal-category").textContent = food.category;
+    document.getElementById("modal-count").textContent = "獲得 " + (state.owned[food.id] || 0) + "回";
+    document.getElementById("modal-name").textContent = food.name;
+    updateModalFavBtn(food.id);
+
+    // 解説表示
+    document.getElementById("modal-ingredients").textContent = "料理解説を取得中...";
+    document.getElementById("modal-aroma").textContent = "取得中...";
+    document.getElementById("modal-texture").textContent = "取得中...";
+    document.getElementById("modal-desc").textContent = "料理解説を取得中...";
+
+    // 写真表示
+    const wrap = document.getElementById("modal-image-wrap");
+    const cachedImg = await MediaCache.get("img_" + food.id);
+    if (cachedImg) {
+      wrap.classList.remove("shimmer");
+      wrap.innerHTML = '<img src="' + cachedImg + '" alt="' + food.name + '" class="w-full h-full object-cover">';
+      document.getElementById("modal-regen-label").textContent = "🔄 単体写真を再撮影する";
+    } else {
+      wrap.classList.remove("shimmer");
+      wrap.innerHTML = '<div class="text-center p-4"><div class="text-5xl mb-2">' + CAT_ICONS[food.catIndex] + '</div><div class="text-xs text-[#7A6758]">下のボタンで単体写真を撮影できます</div></div>';
+      document.getElementById("modal-regen-label").textContent = "📸 単体写真を撮影する";
+    }
+
+    const infoMap = await fetchBatchFoodDetails([food], false);
+    if (currentModalFoodId !== id) return;
+    const info = infoMap.get(id) || makeFallbackInfo(food);
+    document.getElementById("modal-ingredients").textContent = info.ingredients;
+    document.getElementById("modal-aroma").textContent = info.aroma;
+    document.getElementById("modal-texture").textContent = info.texture;
+    document.getElementById("modal-desc").textContent = info.desc;
+  }
+
+  function closeFoodModal() {
+    document.getElementById("food-modal").classList.add("modal-hidden");
+    currentModalFoodId = null;
+  }
+
+  async function regenModalInfo() {
+    if (!currentModalFoodId) return;
+    SoundEngine.seClick();
+    const food = FOOD_MAP.get(currentModalFoodId);
+    document.getElementById("modal-desc").textContent = "解説を再取得中...";
+    const infoMap = await fetchBatchFoodDetails([food], true);
+    if (currentModalFoodId !== food.id) return;
+    const info = infoMap.get(food.id) || makeFallbackInfo(food);
+    document.getElementById("modal-ingredients").textContent = info.ingredients;
+    document.getElementById("modal-aroma").textContent = info.aroma;
+    document.getElementById("modal-texture").textContent = info.texture;
+    document.getElementById("modal-desc").textContent = info.desc;
+    showToast("解説を更新しました！", "success");
+  }
+
+  async function regenModalPhoto() {
+    if (!currentModalFoodId) return;
+    SoundEngine.seClick();
+    const food = FOOD_MAP.get(currentModalFoodId);
+    const wrap = document.getElementById("modal-image-wrap");
+    wrap.classList.add("shimmer");
+    wrap.innerHTML = '<div class="text-xs font-bold text-[#5C493C]"><i class="fa-solid fa-spinner fa-spin mr-1 text-[#C64B2C]"></i>単体写真を撮影中...</div>';
+    try {
+      const info = await MediaCache.get("info_" + food.id);
+      const url = await generateFoodPhoto(food, info, true);
+      syncPhotoEverywhere(food, url);
+      SoundEngine.seShutter();
+      showToast("📸「" + food.name + "」を撮影しました！", "success");
+    } catch (e) {
+      wrap.classList.remove("shimmer");
+      wrap.innerHTML = '<div class="text-xs font-bold text-red-600 p-4">撮影に失敗しました。もう一度お試しください。</div>';
+    }
+  }
+
+  function showToast(msg, type) {
+    const c = document.getElementById("toast-container");
+    const t = document.createElement("div");
+    const st = { success: "bg-[#3A6648] text-white", error: "bg-red-600 text-white", gold: "bg-gradient-to-r from-[#D4AF37] to-[#B07A12] text-white", info: "bg-[#2B1D14] text-[#FAF5EC]" };
+    t.className = "pointer-events-auto px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-bold card-pop " + (st[type] || st.info);
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity 0.25s"; setTimeout(() => t.remove(), 260); }, 2800);
+  }
+
+  // =========================================================================
+  // 11. イベント委譲による確実なクリック処理＆初期化
+  // =========================================================================
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("[data-action]");
+    if (!target) return;
+    const action = target.getAttribute("data-action");
+
+    if (action === "toggle-fav") { e.stopPropagation(); toggleFavorite(Number(target.getAttribute("data-food-id"))); return; }
+    if (action === "retry-card-photo") {
+      e.stopPropagation(); SoundEngine.seClick();
+      const food = FOOD_MAP.get(Number(target.getAttribute("data-food-id")));
+      const wrapId = target.getAttribute("data-wrap-id");
+      const wrap = document.getElementById(wrapId);
+      if (food && wrap) {
+        wrap.classList.add("shimmer");
+        wrap.innerHTML = '<div class="text-[10px] font-bold text-[#7A6758] bg-white/90 px-2 py-0.5 rounded-full"><i class="fa-solid fa-spinner fa-spin mr-1 text-[#C64B2C]"></i>再撮影中...</div>';
+        MediaCache.get("info_" + food.id).then(info => loadPhotoIntoWrap(food, info, wrapId, wrap.getAttribute("data-is-new") === "1", true));
+      }
+      return;
+    }
+    if (action === "open-food") { openFoodModal(Number(target.getAttribute("data-food-id"))); return; }
+    if (action === "pull-teishoku") { pullTeishoku(); return; }
+    if (action === "pull-single") { pullSingle(false); return; }
+    if (action === "pull-premium") { pullSingle(true); return; }
+    if (action === "makanai") { claimMakanai(); return; }
+    if (action === "shoot-missing") { shootVisibleMissing(); return; }
+    if (action === "switch-tab") { switchTab(target.getAttribute("data-tab")); return; }
+    if (action === "dex-prev") { SoundEngine.seClick(); dexPage--; renderDex(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (action === "dex-next") { SoundEngine.seClick(); dexPage++; renderDex(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (action === "equip-title") {
+      SoundEngine.seClick();
+      const tid = target.getAttribute("data-title-id");
+      const t = TITLES_DB.find(x => x.id === tid);
+      if (t) { state.equippedTitle = tid; saveState(); updateHeaderUI(); renderTitles(); showToast("称号「" + t.name + "」を装備しました！", "success"); }
+      return;
+    }
+    if (action === "toggle-bgm") {
+      SoundEngine.init();
+      SoundEngine.bgmOn = !SoundEngine.bgmOn;
+      const btn = document.getElementById("btn-bgm-toggle");
+      document.getElementById("bgm-label").textContent = SoundEngine.bgmOn ? "ON" : "OFF";
+      btn.classList.toggle("bg-[#C64B2C]", SoundEngine.bgmOn);
+      btn.classList.toggle("bg-stone-400", !SoundEngine.bgmOn);
+      if (SoundEngine.bgmOn) SoundEngine.startBGM(); else SoundEngine.stopBGM();
+      return;
+    }
+    if (action === "toggle-modal-fav") { if (currentModalFoodId) toggleFavorite(currentModalFoodId); return; }
+    if (action === "regen-modal-info") { regenModalInfo(); return; }
+    if (action === "regen-modal-photo") { regenModalPhoto(); return; }
+    if (action === "close-modal") { closeFoodModal(); return; }
+    if (action === "close-modal-bg" && e.target === target) { closeFoodModal(); return; }
+    if (action === "open-reset") { document.getElementById("reset-modal").classList.remove("modal-hidden"); return; }
+    if (action === "close-reset") { document.getElementById("reset-modal").classList.add("modal-hidden"); return; }
+    if (action === "close-reset-bg" && e.target === target) { document.getElementById("reset-modal").classList.add("modal-hidden"); return; }
+    if (action === "confirm-reset") {
+      SafeStorage.remove(SAVE_KEY);
+      MediaCache.clear().catch(() => {});
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      document.getElementById("reset-modal").classList.add("modal-hidden");
+      document.getElementById("gacha-result-area").classList.add("hidden");
+      document.getElementById("gacha-empty-state").classList.remove("hidden");
+      updateHeaderUI();
+      switchTab("gacha");
+      showToast("セーブデータを初期化しました", "info");
+    }
+  });
+
+  function initApp() {
+    updateHeaderUI();
+    document.getElementById("bgm-track-select").addEventListener("change", e => {
+      SoundEngine.track = e.target.value;
+      if (SoundEngine.bgmOn) SoundEngine.startBGM();
+    });
+    const resetDex = () => { dexPage = 1; renderDex(); };
+    document.getElementById("dex-search").addEventListener("input", resetDex);
+    document.getElementById("dex-filter-cat").addEventListener("change", resetDex);
+    document.getElementById("dex-filter-rarity").addEventListener("change", resetDex);
+    document.getElementById("dex-filter-owned").addEventListener("change", resetDex);
+
+    const firstTouch = () => {
+      SoundEngine.unlock();
+      document.removeEventListener("click", firstTouch);
+      document.removeEventListener("touchstart", firstTouch);
+    };
+    document.addEventListener("click", firstTouch, { passive: true });
+    document.addEventListener("touchstart", firstTouch, { passive: true });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initApp);
+  else initApp();
+})();
+</script>
+</body>
+</html>
